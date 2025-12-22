@@ -1,0 +1,149 @@
+.lista {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.titulo-content {
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+.titulo{
+    color: var(--tittle);
+    font-size: 30px;
+}
+
+.lista thead tr{
+    border-bottom: 1px solid var(--description);
+}
+
+.lista thead tr th {
+    color: var(--tittle);
+    text-align: center;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 1px;
+    width: auto;
+    padding: 15px 0;
+    border : 1px solid #ddd;
+}
+
+.lista tbody tr td {
+    padding: 20px 10px;
+    color: var(--text);
+    border-bottom: 1px solid #edf2f7;
+    text-transform: uppercase;
+    font-size: 14px;
+    text-align: center;
+}
+
+.lista tbody tr:hover {
+    transition: 1s ease all;
+    background-color: var(--hover);
+}
+
+a {
+    font-size: 14px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 10;
+}
+
+.add-btn {
+    color: var(--success);
+    padding: 10px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 1s ease all;
+    position: relative;
+    border: none;
+    background-color: transparent;
+    text-transform: uppercase;
+    z-index: 10;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.add-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background-color: var(--success);
+    z-index: -1;
+    border-radius: 5px;
+    transition: 1s ease all;
+}
+
+.add-btn:hover::after {
+    width: 100%;
+}
+
+.add-btn:hover {
+    color: var(--white);
+}
+
+.edit-btn {
+    color: var(--warn);
+    padding: 5px 10px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 1s ease all;
+}
+
+.edit-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    border-radius: 5px;
+    background-color: var(--warn);
+    z-index: -1;
+    transition: 1s ease all;
+}
+
+.edit-btn:hover::after {
+    width: 100%;
+}
+
+.edit-btn:hover {
+    color: var(--white);
+}
+
+.delete-btn {
+    color: var(--danger);
+    padding: 5px 10px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 1s ease all;
+}
+
+.delete-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    border-radius: 5px;
+    background-color: var(--danger);
+    z-index: -1;
+    transition: 1s ease all;
+}
+
+.delete-btn:hover::after {
+    width: 100%;
+}
+
+.delete-btn:hover {
+    color: var(--white);
+}

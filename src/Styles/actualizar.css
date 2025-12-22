@@ -1,0 +1,48 @@
+.content-actualizar-producto{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ddd;
+    box-shadow: 0 10px 10px #ddd;
+    width: 100%;
+    max-width: 1000px;   /* Ancho máximo del cuadro */
+    margin: 20px auto;
+    overflow: hidden;
+    padding: 0 30px;
+}
+
+.producto-original{
+    flex: 0 0 50%;
+    display: grid;
+    align-items: center;
+    gap: 15px;
+}
+
+.producto-original h1{
+    font-size: 25px;
+}
+
+.form-actualizar{
+    flex: 0 0 50%;
+}
+
+.producto-datos{
+    text-align: start;
+}
+
+.producto-datos span{
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--black);
+}
+
+.producto-datos span p{
+    font-weight: 500;
+    font-size: 12px;
+}
+
+.input-actualizar{
+    display: grid;
+}

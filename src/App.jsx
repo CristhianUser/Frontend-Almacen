@@ -1,0 +1,39 @@
+import { useState } from 'react'
+import reactLogo from './assets/react.svg'
+import viteLogo from '/vite.svg'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import AuthLogin from './Vista/auth/login'
+import AuthRegistro from './Vista/auth/registro'
+import ProductoCreate from './Vista/admin/pageProducto'
+import RoleGuard from './Context/roleguard'
+import ProductoList from './Vista/admin/pageListProductos'
+import UsuarioList from './Vista/admin/pageListUsuarios'
+import InformeCreate from './Vista/admin/pageInforme'
+import InformeList from './Vista/admin/pageListInformes'
+import ActualizarProducto from './Vista/admin/pageActualizarProducto'
+import './Styles/lista.css'
+import './Styles/global.css'
+import './Styles/actualizar.css'
+import './Styles/crear.css'
+
+
+function App() {
+  return (
+    <BrowserRouter>
+    <Routes>
+      <Route exact path="/login" element={<AuthLogin />}></Route>
+      <Route exact path="/registro" element={<AuthRegistro />}></Route>
+      <Route element={<RoleGuard requiredRoles={['ADMIN']} />}>
+        <Route exact path="/crearProducto" element={<ProductoCreate/>}></Route>
+        <Route exact path="/productos/editar/:id" element={<ActualizarProducto />}></Route>
+        <Route exact path="/crearInforme" element={<InformeCreate />} ></Route>
+        <Route exact path="/listProductos" element={<ProductoList />}></Route>
+        <Route exact path="/listUsuarios" element={<UsuarioList />}></Route>
+        <Route exact path="/listInformes" element={<InformeList />}></Route>
+      </Route>
+    </Routes>
+    </BrowserRouter>
+  )
+}
+
+export default App
