@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import productoServicio from "../../Servicios/admin/productos";
-import activoImage from './../../Imagen/activos.jpg'
+import activoImage from './../../Imagen/fondo.jpg'
 import { useNavigate } from "react-router-dom";
 
 const ProductoCreate = () => {
@@ -56,7 +56,6 @@ const ProductoCreate = () => {
             type: 'application/json'
         });
 
-        // 3. Empaquetamos con los nombres exactos que espera tu @RequestPart en el controlador
         formData.append("fotoFile", fotoFile); // Coincide con @RequestPart("fotoFile")
         formData.append("producto", productoBlob); // Coincide con @RequestPart("producto")
 
@@ -69,7 +68,7 @@ const ProductoCreate = () => {
             // Limpieza del formulario y el input file
             setDatos({ idUsuario: '', nombre: '', cpu: '', descripcion: '' });
             setFotoFile(null);
-            e.target.reset(); // Resetea el input file físicamente
+            e.target.reset(); 
             setTimeout(() => {
                 navigate("/listProductos");
             }, 1000);

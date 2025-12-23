@@ -1,55 +1,46 @@
 import React, { useEffect, useState } from "react";
-import { Smile, Meh, Frown } from 'lucide-react';
+import { Smile, Meh, Frown, Search } from 'lucide-react'; // Añadí Search para el icono
 import { Link } from "react-router-dom";
 import productoServicio from "../../Servicios/admin/productos";
 
-
 const ProductoList = () => {
     const [productos, setProductos] = useState([]);
+    const [busqueda, setBusqueda] = useState(""); // Estado para el input
     const API_URL = "http://localhost:8080";
 
-    useEffect(() => {
-        productoServicio.allProductos()
+    // Función unificada para cargar productos
+    const cargarProductos = (termino = "") => {
+        productoServicio.allProductos(termino)
             .then(response => {
                 const data = response.data;
-                if (Array.isArray(data)) {
-                    setProductos(data);
-                } else if (data && Array.isArray(data.content)) {
-                    setProductos(data.content)
-                } else {
-                    console.error("Los datos recibidos no son un array:", data);
-                    setProductos([]);
-                }
+                // Simplificamos la validación de la data
+                const lista = Array.isArray(data) ? data : (data?.content || []);
+                setProductos(lista);
             })
             .catch(error => {
                 console.error("Error al cargar productos:", error);
                 setProductos([]);
-            })
-    }, []);
+            }); 
+    };
+
+    // useEffect con Debounce para la búsqueda
+    useEffect(() => {
+        const delayDebounceFn = setTimeout(() => {
+            cargarProductos(busqueda);
+        }, 400); // Espera 400ms después de que el usuario deja de escribir
+
+        return () => clearTimeout(delayDebounceFn);
+    }, [busqueda]);
 
     const renderEstadoEmoji = (estado) => {
+        const props = { size: 42, color: "#000", strokeWidth: 2.5 };
         switch (estado) {
             case 'EXCELENTE':
-                return <Smile
-                    size={42}
-                    color="#000"  /* Contorno ocre */
-                    fill="#FFD700"   /* Relleno Amarillo oro */
-                    strokeWidth={2.5}
-                />;
+                return <Smile {...props} fill="#FFD700" />;
             case 'REGULAR':
-                return <Meh
-                    size={42}
-                    color="#000"  /* Contorno verde oscuro */
-                    fill="#3b82f6"   /* Relleno Verde brillante */
-                    strokeWidth={2.5}
-                />;
+                return <Meh {...props} fill="#3b82f6" />;
             case 'CRITICO':
-                return <Frown
-                    size={42}
-                    color="#000"  /* Contorno azul oscuro */
-                    fill="#ff0000"   /* Relleno Azul */
-                    strokeWidth={2.5}
-                />;
+                return <Frown {...props} fill="#ff0000" />;
             default:
                 return null;
         }
@@ -57,15 +48,32 @@ const ProductoList = () => {
 
     return (
         <div className="container-productos container">
-
             <div className="titulo-content">
                 <h1 className="titulo">Lista de Activos</h1>
                 <Link className="add-btn" to="/crearProducto">Agregar</Link>
             </div>
 
-            {/* 💡 CORRECCIÓN 3: Estás mapeando categorías, pero el contenedor es una <table>.
-                   Lo más común es que mapees filas (<tr>) o, si no usas <table>, solo divs.
-                   Usaremos una tabla estándar para el ejemplo. */}
+            {/* BUSCADOR ESTILO DINÁMICO */}
+            <div className="search-container" style={{ margin: "20px 0", position: "relative" }}>
+                <Search 
+                    style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#888" }} 
+                    size={20} 
+                />
+                <input
+                    type="text"
+                    placeholder="Buscar por dispositivo, usuario o apellido..."
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                    className="search-input"
+                    style={{
+                        padding: "10px 10px 10px 40px",
+                        width: "100%",
+                        borderRadius: "8px",
+                        border: "1px solid #ddd",
+                        fontSize: "16px"
+                    }}
+                />
+            </div> 
 
             <table className="lista-productos lista">
                 <thead>
@@ -81,39 +89,39 @@ const ProductoList = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {
-                        Array.isArray(productos) && productos.length > 0 ? (
-                            productos.map(producto => (
-                                <tr key={producto.id}>
-                                    <td>
-                                        {renderEstadoEmoji(producto.estado)}
-                                    </td>                                    
-                                    <td>{producto.id}</td>
-                                    <td>{producto.usuario}</td>
-                                    <td>{producto.nombre}</td>
-                                    <td>{producto.cpu}</td>
-                                    <td>{producto.descripcion}</td>
-                                    <td>
-                                        <img src={`${API_URL}${producto.foto}`}
-                                            style={{ width: '100px', height: '50px', objectFit: 'cover', borderRadius: "10px" }}
-                                            alt="" />
-                                    </td>
-                                    <td>
-                                        <Link className="edit-btn" to={`/productos/editar/${producto.id}`}>Editar</Link> <Link className="delete-btn">Eliminar</Link>
-                                    </td>
-                                </tr>
-                            ))
-                        ) : (
-                            <tr>
-                                <td colSpan="3" style={{ textAlign: 'center' }}>No hay datos disponibles</td>
+                    {productos.length > 0 ? (
+                        productos.map(producto => (
+                            <tr key={producto.id}>
+                                <td>{renderEstadoEmoji(producto.estado)}</td>                                    
+                                <td>{producto.id}</td>
+                                <td>{producto.usuario}</td>
+                                <td>{producto.nombre}</td>
+                                <td>{producto.cpu}</td>
+                                <td style={{ maxWidth: "200px" }}>{producto.descripcion}</td>
+                                <td>
+                                    <img 
+                                        src={`${API_URL}${producto.foto}`}
+                                        style={{ width: '100px', height: '50px', objectFit: 'cover', borderRadius: "10px" }}
+                                        alt={producto.nombre} 
+                                    />
+                                </td>
+                                <td>
+                                    <Link className="edit-btn" to={`/productos/editar/${producto.id}`}>Editar</Link>
+                                    <Link className="delete-btn">Eliminar</Link>
+                                </td>
                             </tr>
-                        )
-                    }
+                        ))
+                    ) : (
+                        <tr>
+                            <td colSpan="8" style={{ textAlign: 'center', padding: "20px" }}>
+                                {busqueda ? `No se encontraron resultados para "${busqueda}"` : "Cargando activos..."}
+                            </td>
+                        </tr>
+                    )}
                 </tbody>
             </table>
         </div>
     );
-
 }
 
 export default ProductoList;

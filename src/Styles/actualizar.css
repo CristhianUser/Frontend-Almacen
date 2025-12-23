@@ -139,7 +139,7 @@
     font-weight: 900;
     font-size: 13px;
     color: #555;
-    transition: 1s all ease;
+    transition: .5s all ease;
 }
 
 .btn-guardar:hover{
