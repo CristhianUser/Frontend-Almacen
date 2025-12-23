@@ -1,48 +1,149 @@
-.content-actualizar-producto{
+/* Contenedor Principal */
+.content-actualizar-producto {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-wrap: wrap; /* Permite que el contenido baje en pantallas pequeñas */
+    align-items: center; 
     justify-content: center;
     border: 1px solid #ddd;
-    box-shadow: 0 10px 10px #ddd;
-    width: 100%;
-    max-width: 1000px;   /* Ancho máximo del cuadro */
-    margin: 20px auto;
-    overflow: hidden;
-    padding: 0 30px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    width: 95%;
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 40px 20px;
+    position: relative;
+    background-color: #fff;
+    border-radius: 8px;
+    gap: 20px;
 }
 
-.producto-original{
-    flex: 0 0 50%;
-    display: grid;
+/* Línea Divisoria Central (Solo visible en pantallas grandes) */
+.content-actualizar-producto::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1px;
+    height: 80%;
+    transform: translate(-50%, -50%);
+    background-color: #ddd; /* Color suave para la división */
+}
+
+/* Sección Izquierda: Datos Actuales */
+.producto-original {
+    flex: 1;
+    min-width: 300px; /* Ancho mínimo para mantener el diseño */
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 15px;
+    text-align: center;
+    padding: 20px;
 }
 
-.producto-original h1{
-    font-size: 25px;
-}
-
-.form-actualizar{
-    flex: 0 0 50%;
-}
-
-.producto-datos{
-    text-align: start;
-}
-
-.producto-datos span{
-    font-weight: 700;
-    font-size: 14px;
+.producto-original h1 {
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: #333;
     text-transform: uppercase;
-    border-bottom: 1px solid var(--black);
 }
 
-.producto-datos span p{
-    font-weight: 500;
-    font-size: 12px;
-}
-
-.input-actualizar{
+.producto-datos {
     display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    text-align: left;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.producto-datos span {
+    font-weight: 900;
+    font-size: 13px;
+    color: #555;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+}
+
+.producto-datos span p {
+    font-weight: 400;
+    font-size: 12px;
+    color: #000;
+    margin-top: 5px;
+    text-transform: uppercase; /* Para que el contenido sea legible */
+}
+
+.producto-foto {
+    margin-top: 10px;
+    border: 2px dashed #ccc;
+    padding: 5px;
+    border-radius: 5px;
+}
+
+.producto-foto img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
+
+/* Sección Derecha: Formulario de Actualización */
+.form-actualizar {
+    flex: 1;
+    min-width: 300px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.input-actualizar {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.input-actualizar label {
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 700;
+    color: #444;
+}
+
+.input-actualizar input,
+.input-actualizar select {
+    padding: 10px;
+    outline: none;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border 0.3s ease;
+}
+
+.input-actualizar input:focus,
+.input-actualizar select:focus {
+    border-color: #007bff; /* Color de énfasis al hacer clic */
+}
+
+/* Responsivo: Ajustes para tablets y celulares */
+@media (max-width: 768px) {
+    .content-actualizar-producto {
+        flex-direction: column; /* Apila las columnas */
+        padding: 20px;
+    }
+
+    .content-actualizar-producto::after {
+        display: none; /* Quita la línea vertical */
+    }
+
+    .producto-original, .form-actualizar {
+        width: 100%;
+        flex: none;
+    }
+
+    .producto-datos {
+        grid-template-columns: 1fr; /* Una sola columna en móvil */
+    }
 }

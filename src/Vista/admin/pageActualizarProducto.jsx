@@ -62,9 +62,12 @@ const ActualizarProducto = () => {
 
     const formData = new FormData();
     const productoBlob = new Blob([JSON.stringify({
-        idUsuario : parseInt(productoNuevo.idUsuario) || "",
-        
-    })], {type : 'application/json'})
+        idUsuario: parseInt(productoNuevo.idUsuario) || "",
+        estado: productoNuevo.estado,
+        nombre: productoNuevo.nombre,
+        cpu: productoNuevo.cpu,
+        descripcion: productoNuevo.descripcion
+    })], { type: 'application/json' })
 
     return (
         <div className="content-actualizar-producto">
@@ -72,7 +75,7 @@ const ActualizarProducto = () => {
                 <h1>ACTUALIZAR PRODUCTO</h1>
                 <div className="producto-datos">
                     <span>Estado <p>{productoactual.estado}</p></span>
-                    <span>Usuario <p>{productoactual.usuario}</p></span>
+                    <span>Usuario Vinculado <p>{productoactual.usuario}</p></span>
                     <span>Tipo de Activo  <p>{productoactual.nombre}</p></span>
                     <span>Caracteristicas<p>{productoactual.cpu}</p></span>
                     <span>Descripción <p>{productoactual.descripcion}</p></span>
@@ -87,7 +90,7 @@ const ActualizarProducto = () => {
             <div className="form-actualizar">
                 <div className="input-actualizar">
                     <label htmlFor="">Actualiza el estado</label>
-                    <select name="" id="">
+                    <select name="estado" id="">
                         <option value="EXCELENTE">EXCELENTE</option>
                         <option value="REGULAR">REGULAR</option>
                         <option value="CRITICO">CRITICO</option>
@@ -96,21 +99,21 @@ const ActualizarProducto = () => {
                 <div className="input-actualizar">
                     <label>Asignar a Usuario</label>
                     <select
-                        name="usuario_id"
+                        name="idUusario"
                         value={usuarios.id} // Aquí usa el ID (ej: 5)
                         onChange={handleChange}
                     >
-                        <option value="" disabled>Seleccion un nuevo usuario</option>
+                        <option value={usuarios.id} disabled>SELECCIONA UN NUEVO USUARIO</option>
                         {usuarios.map(u => (
                             <option key={u.id} value={u.id}>
-                                {u.nombres} {/* Lo que el usuario ve */}
+                                {u.nombres} {u.apellidoPaterno} {u.apellidoMaterno}
                             </option>
                         ))}
                     </select>
                 </div>
                 <div className="input-actualizar">
                     <label htmlFor="">Modifica tu activo</label>
-                    <select name="" id="">
+                    <select name="nombre" id="">
                         <option value="Impresora">IMPRESORA</option>
                         <option value="CPU">CPU</option>
                         <option value="Laptop">LAPTOP</option>
@@ -120,11 +123,20 @@ const ActualizarProducto = () => {
                 </div>
                 <div className="input-actualizar">
                     <label htmlFor="">Caracteristicas</label>
-                    <input type="text" placeholder="MODELO/MARCA/ETC" />
+                    <input name="cpu" type="text" placeholder="MODELO/MARCA/ETC" />
                 </div>
                 <div className="input-actualizar">
                     <label htmlFor="">Descripcion</label>
-                    <input type="text" placeholder="DESCRIBE TU ACTIVO" />
+                    <input type="text" name="descripcion" placeholder="DESCRIBE TU ACTIVO" />
+                </div>
+                <div className="input-actualizar">
+                    <label htmlFor="">Foto</label>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        required
+                    />
                 </div>
             </div>
         </div>
