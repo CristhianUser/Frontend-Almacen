@@ -16,7 +16,7 @@ class productoServicio {
     }
 
     updateProducto(id, datos){
-        return http.put(`api/admin/v1/producto/actualizar/${id}`, datos);
+        return http.post(`api/admin/v1/producto/actualizar/${id}`, datos);
     }
 
 }
