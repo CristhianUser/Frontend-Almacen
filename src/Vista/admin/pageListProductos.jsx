@@ -74,6 +74,7 @@ const ProductoList = () => {
                         <th>ID</th>
                         <th>Usuario</th>
                         <th>Dispositivo</th>
+                        <th>Modelo</th>
                         <th>Descripcion</th>
                         <th>Foto</th>
                         <th>Acciones</th>
@@ -90,6 +91,7 @@ const ProductoList = () => {
                                     <td>{producto.id}</td>
                                     <td>{producto.usuario}</td>
                                     <td>{producto.nombre}</td>
+                                    <td>{producto.cpu}</td>
                                     <td>{producto.descripcion}</td>
                                     <td>
                                         <img src={`${API_URL}${producto.foto}`}

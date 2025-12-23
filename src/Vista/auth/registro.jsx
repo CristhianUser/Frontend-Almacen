@@ -1,11 +1,14 @@
 import { useState } from "react";
 import auth from "../../Servicios/auth/auth";
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 const AuthRegistro = () => {
     const [datos, setDatos] = useState({ dni: '', password: '' });
     const [mensaje, setMensaje] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
+    
+    const navigate = useNavigate();
 
     const handleChange = (e) => {
         setDatos({ 
@@ -25,7 +28,8 @@ const AuthRegistro = () => {
             console.log("Intentando conectar a Spring Boot...");
             const response = await auth.signUpUser(datos);
             console.log("Respuesta recibida:", response.data);
-            
+        
+            navigate("/login");
             setMensaje("¡Usuario registrado con éxito!");
             setDatos({ dni: '', password: '' });
         } catch (error) {
