@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import productoServicio from "../../Servicios/admin/productos";
 import activoImage from './../../Imagen/fondo.jpg'
 import { useNavigate } from "react-router-dom";
+import UsuarioServicio from "../../Servicios/admin/usuarios";
 
 const ProductoCreate = () => {
     const navigate = useNavigate();
@@ -14,6 +15,7 @@ const ProductoCreate = () => {
         descripcion: '',
     });
 
+    const [usuarios, setUsuarios] = useState([]);
     const [fotoFile, setFotoFile] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [message, setMessage] = useState('');
@@ -27,6 +29,12 @@ const ProductoCreate = () => {
         setFotoFile(e.target.files[0]);
     };
 
+    useEffect(() => {
+        UsuarioServicio.allUsuario().then(response => {
+            setUsuarios(response.data);
+        }).catch(err => console.error("Error al cargar los usuarios", err));
+    }, [])
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setMessage('');
@@ -38,7 +46,6 @@ const ProductoCreate = () => {
             return;
         }
 
-        // LÓGICA DE MULTIPART/FORMDATA REFORZADA
         const formData = new FormData();
 
         // 1. Preparamos el objeto de datos
@@ -68,9 +75,9 @@ const ProductoCreate = () => {
             // Limpieza del formulario y el input file
             setDatos({ idUsuario: '', nombre: '', cpu: '', descripcion: '' });
             setFotoFile(null);
-            e.target.reset(); 
+            e.target.reset();
             setTimeout(() => {
-                navigate("/listProductos");
+                navigate("/admin/Lista-Activos");
             }, 1000);
         } catch (error) {
             console.error("Error al crear el producto:", error);
@@ -95,7 +102,14 @@ const ProductoCreate = () => {
                 <form onSubmit={handleSubmit}>
                     <div className="form-input">
                         <label htmlFor="">Usuario</label>
-                        <input type="number" name="idUsuario" value={datos.idUsuario} onChange={handleChange} placeholder="INDICA EL ID DEL USUARIO" required />
+                        <select name="idUsuario" value={datos.idUsuario} onChange={handleChange}>
+                            <option value="" disabled>Selecciona un usuario...</option>
+                            {usuarios.map(u => (
+                                <option key={u.id} value={u.id}>
+                                    {u.nombres} {u.apellidoPaterno} {u.apellidoMaterno}
+                                </option>
+                            ))}
+                        </select>
                     </div>
                     <div className="form-input">
                         <label htmlFor="">Tipo de Activo</label>

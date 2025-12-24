@@ -21,7 +21,7 @@ const UsuarioList = () => {
                 }
             })
             .catch(error => {
-                console.error("Error al cargar categorías:", error);
+                console.error("Error al cargar usuarios:", error);
                 setUsuarios([]);
             })
     }, []);

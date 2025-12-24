@@ -24,11 +24,11 @@ function App() {
       <Route exact path="/login" element={<AuthLogin />}></Route>
       <Route exact path="/registro" element={<AuthRegistro />}></Route>
       <Route element={<RoleGuard requiredRoles={['ADMIN']} />}>
-        <Route exact path="/crearProducto" element={<ProductoCreate/>}></Route>
-        <Route exact path="/productos/editar/:id" element={<ActualizarProducto />}></Route>
+        <Route exact path="admin/Crear-Activo" element={<ProductoCreate/>}></Route>
+        <Route exact path="admin/activo/editar/:id" element={<ActualizarProducto />}></Route>
         <Route exact path="/crearInforme" element={<InformeCreate />} ></Route>
-        <Route exact path="/listProductos" element={<ProductoList />}></Route>
-        <Route exact path="/listUsuarios" element={<UsuarioList />}></Route>
+        <Route exact path="admin/Lista-Activos" element={<ProductoList />}></Route>
+        <Route exact path="admin/Lista-Usuarios" element={<UsuarioList />}></Route>
         <Route exact path="/listInformes" element={<InformeList />}></Route>
       </Route>
     </Routes>

@@ -49,7 +49,7 @@ const ProductoList = () => {
         <div className="container-productos container">
             <div className="titulo-content">
                 <h1 className="titulo">Lista de Activos</h1>
-                <Link className="add-btn" to="/crearProducto">Agregar</Link>
+                <Link className="add-btn" to="/admin/Crear-Activo">Agregar</Link>
             </div>
 
             {/* BUSCADOR ESTILO DINÁMICO */}
@@ -105,7 +105,7 @@ const ProductoList = () => {
                                     />
                                 </td>
                                 <td>
-                                    <Link className="edit-btn" to={`/productos/editar/${producto.id}`}>Editar</Link>
+                                    <Link className="edit-btn" to={`/admin/activo/editar/${producto.id}`}>Editar</Link>
                                     <Link className="delete-btn">Eliminar</Link>
                                 </td>
                             </tr>

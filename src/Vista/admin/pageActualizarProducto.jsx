@@ -105,7 +105,7 @@ const ActualizarProducto = () => {
         try {
             // IMPORTANTE: Tu backend espera un POST según tu controlador @PostMapping
             await productoServicio.updateProducto(id, formData);
-            navigate("/listProductos"); 
+            navigate("/admin/Lista-Activos"); 
         } catch (error) {
             console.error("Error al actualizar:", error);
             alert("❌ Error al actualizar el producto. Revisa la consola.");

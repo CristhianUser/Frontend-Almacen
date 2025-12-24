@@ -1,14 +1,12 @@
 import axios from "axios";
-const url_admin = "http://localhost:8080/api/usuario/v1"; 
+import http from "../../JwtUtils/api"
 
-class productoServicioUser{
+class ProductoServicioUser{
 
-    allProductos(){
-        return axios.get(`${url_admin}/listProductos`)
+    allProductosByUsuario(){
+        return http.get('api/user/v1/mis-activos');
     }
 
-    findById(id){
-        return axios.get(`${url_admin}/producto/${id}`);
-    }
-    
 }
+
+export default new ProductoServicioUser();
