@@ -8,7 +8,6 @@ const ProductoList = () => {
     const [busqueda, setBusqueda] = useState(""); // Estado para el input
     const API_URL = "http://localhost:8080";
 
-    // Función unificada para cargar productos
     const cargarProductos = (termino = "") => {
         productoServicio.allProductos(termino)
             .then(response => {
