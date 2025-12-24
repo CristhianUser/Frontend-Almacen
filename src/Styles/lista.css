@@ -1,4 +1,5 @@
-.lista {
+.lista,
+.container-activos-user {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
@@ -18,11 +19,13 @@
     font-size: 30px;
 }
 
-.lista thead tr{
+.lista thead tr,
+.container-productos-user thead tr{
     border-bottom: 1px solid var(--description);
 }
 
-.lista thead tr th {
+.lista thead tr th ,
+.container-productos-user thead tr th{
     color: #555;
     font-weight: 900;
     text-align: center;
@@ -34,7 +37,8 @@
     border : 1px solid #ddd;
 }
 
-.lista tbody tr td {
+.lista tbody tr td,
+.container-activos-user tbody tr td {
     padding: 20px 10px;
     color: var(--black);
     font-weight: 600;
@@ -44,7 +48,8 @@
     text-align: center;
 }
 
-.lista tbody tr:hover {
+.lista tbody tr:hover,
+.container-activos-user tbody tr:hover {
     transition: 1s ease all;
     background-color: var(--hover);
 }

@@ -11,6 +11,7 @@ import UsuarioList from './Vista/admin/pageListUsuarios'
 import InformeCreate from './Vista/admin/pageInforme'
 import InformeList from './Vista/admin/pageListInformes'
 import ActualizarProducto from './Vista/admin/pageActualizarProducto'
+import ListaActivoByUsuario from './Vista/usuario/pageListProductosUsu'
 import './Styles/lista.css'
 import './Styles/global.css'
 import './Styles/actualizar.css'
@@ -20,18 +21,21 @@ import './Styles/crear.css'
 function App() {
   return (
     <BrowserRouter>
-    <Routes>
-      <Route exact path="/login" element={<AuthLogin />}></Route>
-      <Route exact path="/registro" element={<AuthRegistro />}></Route>
-      <Route element={<RoleGuard requiredRoles={['ADMIN']} />}>
-        <Route exact path="admin/Crear-Activo" element={<ProductoCreate/>}></Route>
-        <Route exact path="admin/activo/editar/:id" element={<ActualizarProducto />}></Route>
-        <Route exact path="/crearInforme" element={<InformeCreate />} ></Route>
-        <Route exact path="admin/Lista-Activos" element={<ProductoList />}></Route>
-        <Route exact path="admin/Lista-Usuarios" element={<UsuarioList />}></Route>
-        <Route exact path="/listInformes" element={<InformeList />}></Route>
-      </Route>
-    </Routes>
+      <Routes>
+        <Route exact path="/login" element={<AuthLogin />}></Route>
+        <Route exact path="/registro" element={<AuthRegistro />}></Route>
+        <Route element={<RoleGuard requiredRoles={['USER']} />}>
+          <Route exact path="/user/mis-activos" element={<ListaActivoByUsuario />}></Route>
+        </Route>
+        <Route element={<RoleGuard requiredRoles={['ADMIN']} />}>
+          <Route exact path="admin/Crear-Activo" element={<ProductoCreate />}></Route>
+          <Route exact path="admin/activo/editar/:id" element={<ActualizarProducto />}></Route>
+          <Route exact path="/crearInforme" element={<InformeCreate />} ></Route>
+          <Route exact path="admin/Lista-Activos" element={<ProductoList />}></Route>
+          <Route exact path="admin/Lista-Usuarios" element={<UsuarioList />}></Route>
+          <Route exact path="/listInformes" element={<InformeList />}></Route>
+        </Route>
+      </Routes>
     </BrowserRouter>
   )
 }
