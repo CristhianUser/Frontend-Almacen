@@ -76,7 +76,7 @@ const CrearActivoByUsuario = () => {
         } catch (error) {
             console.error("Error al crear el producto:", error);
             const errorMsg = error.response?.data?.message || 'Error al conectar con el servidor';
-            setMessage(`Error: ${errorMsg}`);
+            setMessage(response.data);
         } finally {
             setIsLoading(false);
         }
