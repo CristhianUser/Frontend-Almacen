@@ -37,7 +37,7 @@ function App() {
           <Route exact path="/crearInforme" element={<InformeCreate />} ></Route>
           <Route exact path="admin/Lista-Activos" element={<ProductoList />}></Route>
           <Route exact path="admin/Lista-Usuarios" element={<UsuarioList />}></Route>
-          <Route exact path="/listInformes" element={<InformeList />}></Route>
+          <Route exact path="admin/Lista-Informes" element={<InformeList />}></Route>
         </Route>
       </Routes>
     </BrowserRouter>

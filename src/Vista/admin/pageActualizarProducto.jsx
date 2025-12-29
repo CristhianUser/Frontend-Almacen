@@ -148,7 +148,7 @@ const ActualizarProducto = () => {
                         <option value="">Selecciona un usuario...</option>
                         {usuarios.map(u => (
                             <option key={u.id} value={u.id}>
-                                {u.nombres} {u.apellidoPaterno}
+                                {u.nombres} {u.apellidoPaterno} {u.apellidoMaterno}
                             </option>
                         ))}
                     </select>

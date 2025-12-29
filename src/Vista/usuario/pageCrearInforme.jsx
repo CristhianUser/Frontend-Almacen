@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import InformeServicioUser from "../../Servicios/usuario/informes";
 import ProductoServicioUser from "../../Servicios/usuario/productos";
+import './../../Styles/informe.css';
+import img from './../../Imagen/fondo.jpg';
 
 const CrearInforme = () => {
 
@@ -11,7 +13,7 @@ const CrearInforme = () => {
         recomendaciones: ''
     });
 
-    const [activos,setActivos] = useState([]);
+    const [activos, setActivos] = useState([]);
     const [mensaje, setMensaje] = useState('');
 
     useEffect(() => {
@@ -28,47 +30,53 @@ const CrearInforme = () => {
         e.preventDefault();
         try {
             // El backend extraerá tu ID de usuario del Token
-            await InformeServicioUser.createInforme(datos); 
+            await InformeServicioUser.createInforme(datos);
             setMensaje("Informe enviado con éxito");
-            setDatos({ idActivo: '', asunto: '', descripcion: '', recomendaciones: ''}); // Limpiar
+            setDatos({ idActivo: '', motivo: '', descripcion: '', recomendaciones: '' }); // Limpiar
         } catch (error) {
             setMensaje("Error al enviar el informe");
         }
     };
 
     return (
-        <div className="container-informe">
-            <h2>Reportar Falla de Activo</h2>
-            <form onSubmit={handleSubmit}>
-                {/* Selector de Activos cargados por el useEffect */}
-                <div className="form-group">
-                    <label>Selecciona tu Activo:</label>
-                    <select name="idActivo" value={datos.idActivo} onChange={handleChange} required>
-                        <option value="" disabled>-- Seleccione un equipo --</option>
-                        {activos.map(a => (
-                            <option key={a.id} value={a.id}>{a.nombre} - {a.cpu}</option>
-                        ))}
-                    </select>
-                </div>
+        <div className="informe">
+            <div className="container-crear-informe">
+                <div className="content-informe">
+                    <h2>Reportar Falla de Activo</h2>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label>Selecciona tu Activo:</label>
+                            <select name="idActivo" value={datos.idActivo} onChange={handleChange} required>
+                                <option value="" disabled>-- Seleccione un equipo --</option>
+                                {activos.map(a => (
+                                    <option key={a.id} value={a.id}>{a.nombre} - {a.cpu}</option>
+                                ))}
+                            </select>
+                        </div>
 
-                <div className="form-group">
-                    <label>Asunto:</label>
-                    <input type="text" name="motivo" value={datos.motivo} onChange={handleChange} required />
-                </div>
+                        <div className="form-group">
+                            <label>Asunto:</label>
+                            <input type="text" name="motivo" value={datos.motivo} onChange={handleChange} required />
+                        </div>
 
-                <div className="form-group">
-                    <label>Descripción del Problema:</label>
-                    <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} required />
-                </div>
+                        <div className="form-group">
+                            <label>Descripción del Problema:</label>
+                            <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} required />
+                        </div>
 
-                <div className="form-group">
-                    <label>Recomendaciones</label>
-                    <input type="text" name="recomendaciones" value={datos.recomendaciones} onChange={handleChange} required />
-                </div>
+                        <div className="form-group">
+                            <label>Recomendaciones</label>
+                            <input type="text" name="recomendaciones" value={datos.recomendaciones} onChange={handleChange} required />
+                        </div>
 
-                <button type="submit">Enviar Reporte</button>
-            </form>
-            {mensaje && <p>{mensaje}</p>}
+                        <button type="submit">Enviar Reporte</button>
+                    </form>
+                    {mensaje && <p>{mensaje}</p>}
+                </div>
+                <div className="content-img-informe">
+                    <img src={img} alt="" />
+                </div>
+            </div>
         </div>
     );
 }

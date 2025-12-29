@@ -26,7 +26,7 @@ const ListInformeByUsuario = () => {
             <div className="titulo-content">
                 <h1 className="titulo">Mis Informes de Fallas</h1>
                 {/* Asegúrate de que la ruta sea la correcta para el usuario */}
-                <Link className="add-btn" to="/usuario/crear-informe">Reportar Falla</Link>
+                <Link className="add-btn" to="/user/crear-informe">Reportar Falla</Link>
             </div>
 
             {isLoading ? (
@@ -46,8 +46,7 @@ const ListInformeByUsuario = () => {
                         {informes.length > 0 ? (
                             informes.map((inf) => (
                                 <tr key={inf.id}>
-                                    {/* Puedes usar una clase CSS según el estado para dar color */}
-                                    <td className={`status-${inf.estado.toLowerCase()}`}>
+                                    <td>
                                         {inf.estado}
                                     </td>
                                     <td>{inf.producto}</td>

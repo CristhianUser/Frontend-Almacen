@@ -19,7 +19,7 @@ const InformeList = () => {
                 }
             })
             .catch(error => {
-                console.error("Error al cargar productos:", error);
+                console.error("Error al cargar informes:", error);
                 setInformes([]);
             })
     }, []);
@@ -36,7 +36,9 @@ const InformeList = () => {
                 <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Estado</th>
                         <th>Usuario</th>
+                        <th>Activo</th>
                         <th>Motivos</th>
                         <th>Fecha</th>
                         <th>Acciones</th>
@@ -48,10 +50,10 @@ const InformeList = () => {
                             informes.map(informe => (
                                 <tr key={informe.id}>
                                     <td>{informe.id}</td>
+                                    <td>{informe.estadoInforme}</td>
                                     <td>{informe.personaEntity.usua_crea}</td>
-                                    <td>{informe.motivos && informe.motivos.length > 0
-                                        ? informe.motivos.join(', ')
-                                        : 'Sin motivos'}</td>
+                                    <td>{informe.productoEntity.nombre} - {informe.productoEntity.cpu}</td>
+                                    <td>{informe.motivo}</td>
                                     <td>{new Date(informe.fecha).toLocaleDateString('es-ES')}</td>
                                     <td>
                                         <Link className="edit-btn">Editar</Link> <Link className="delete-btn">Eliminar</Link>
