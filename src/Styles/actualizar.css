@@ -124,12 +124,12 @@
     color: var(--black);
     font-weight: 700;
     transition: border 0.3s ease;
+    text-transform: uppercase;
 }
 
-.input-actualizar input:focus,
-.input-actualizar select:focus {
+.input-actualizar input:valid,
+.input-actualizar select:valid {
     border-color: #007bff;
-    /* Color de énfasis al hacer clic */
 }
 
 .btn-guardar{

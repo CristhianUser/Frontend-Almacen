@@ -27,9 +27,7 @@ const ActualizarProducto = () => {
     const [preview, setPreview] = useState(null);
     const [fotoActual, setFotoActual] = useState("");
 
-    // Cargar datos del producto y lista de usuarios al montar el componente
     useEffect(() => {
-        // Cargar producto por ID
         productoServicio.findById(id).then(response => {
             const p = response.data;
             setDatos({

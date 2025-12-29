@@ -60,7 +60,6 @@ const ListaActivoByUsuario = () => {
                             <thead>
                                 <tr>
                                     <th>Estado</th>
-                                    <th>Id</th>
                                     <th>Activo</th>
                                     <th>Modelo (CPU/Laptop/Teclado)</th>
                                     <th>Descripción</th>
@@ -71,7 +70,6 @@ const ListaActivoByUsuario = () => {
                                 {activos.map((activo) => (
                                     <tr key={activo.id}>
                                         <td>{renderEstadoEmoji(activo.estado)}</td>
-                                        <td>{activo.id}</td>
                                         <td>{activo.nombre}</td>
                                         <td>{activo.cpu}</td>
                                         <td>{activo.descripcion}</td>

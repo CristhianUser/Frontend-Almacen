@@ -14,6 +14,7 @@ import ActualizarProducto from './Vista/admin/pageActualizarProducto'
 import ListaActivoByUsuario from './Vista/usuario/pageListProductosUsu'
 import CrearInforme from './Vista/usuario/pageCrearInforme'
 import ListInformeByUsuario from './Vista/usuario/pageListInformesUsu'
+import CrearActivoByUsuario from './Vista/usuario/pageCrearProducto'
 import './Styles/lista.css'
 import './Styles/global.css'
 import './Styles/actualizar.css'
@@ -27,6 +28,7 @@ function App() {
         <Route exact path="/login" element={<AuthLogin />}></Route>
         <Route exact path="/registro" element={<AuthRegistro />}></Route>
         <Route element={<RoleGuard requiredRoles={['USER']} />}>
+          <Route exact path="/user/crear-activo" element={<CrearActivoByUsuario />}></Route>
           <Route exact path="/user/mis-activos" element={<ListaActivoByUsuario />}></Route>
           <Route exact path="/user/crear-informe" element={<CrearInforme />}></Route>
           <Route exact path="user/mis-informes" element={<ListInformeByUsuario />}></Route>
