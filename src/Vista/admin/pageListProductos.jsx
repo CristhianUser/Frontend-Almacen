@@ -52,7 +52,6 @@ const ProductoList = () => {
                 <Link className="add-btn" to="/admin/Crear-Activo">Agregar</Link>
             </div>
 
-            {/* BUSCADOR ESTILO DINÁMICO */}
             <div className="search-container" style={{ margin: "20px 0", position: "relative" }}>
                 <Search 
                     style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#888" }} 
