@@ -22,6 +22,22 @@ const ListaActivoByUsuario = () => {
         }
     };
 
+    const handleCambioEstado = async (id, estadoSeleccionado) => {
+        try {
+            const response = await ProductoServicioUser.actualizarEstadoActivo(id, estadoSeleccionado);
+            console.log("Respuesta servidor:", response.data);
+            setActivos(prevActivos =>
+                prevActivos.map(activo =>
+                    activo.id === id ? { ...activo, estado: estadoSeleccionado } : activo
+                )
+            );
+            
+            console.log(`Activo ${id} cambiado a ${estadoSeleccionado}`);
+        } catch (error) {
+            console.error("Error al cambiar estado:", error);
+        }
+    }
+
     useEffect(() => {
 
         // Llamada al servicio
@@ -43,7 +59,7 @@ const ListaActivoByUsuario = () => {
             .finally(() => {
                 setIsLoading(false); // Finaliza la carga sea éxito o error
             });
-    }, []); // Array vacío para que solo se ejecute al montar el componente
+    }, []);
 
     return (
         <div className="container-productos-user container">
@@ -60,6 +76,7 @@ const ListaActivoByUsuario = () => {
                             <thead>
                                 <tr>
                                     <th>Estado</th>
+                                    <th>Actualizar Estado</th>
                                     <th>Activo</th>
                                     <th>Modelo (CPU/Laptop/Teclado)</th>
                                     <th>Descripción</th>
@@ -70,6 +87,25 @@ const ListaActivoByUsuario = () => {
                                 {activos.map((activo) => (
                                     <tr key={activo.id}>
                                         <td>{renderEstadoEmoji(activo.estado)}</td>
+                                        <td>
+                                            <div className="estado-buttons">
+                                                <button
+                                                    onClick={() => handleCambioEstado(activo.id, 'EXCELENTE')}
+                                                    title="Excelente"
+                                                    className={activo.estado === 'EXCELENTE' ? 'click' : ''}
+                                                >🟢</button>
+                                                <button
+                                                    onClick={() => handleCambioEstado(activo.id, 'REGULAR')}
+                                                    title="Regular"
+                                                    className={activo.estado === 'REGULAR' ? 'click' : ''}
+                                                >🟡</button>
+                                                <button
+                                                    onClick={() => handleCambioEstado(activo.id, 'CRITICO')}
+                                                    title="Crítico"
+                                                    className={activo.estado === 'CRITICO' ? 'click' : ''}
+                                                >🔴</button>
+                                            </div>
+                                        </td>
                                         <td>{activo.nombre}</td>
                                         <td>{activo.cpu}</td>
                                         <td>{activo.descripcion}</td>

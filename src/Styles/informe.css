@@ -25,6 +25,12 @@
 .content-informe form{
     display: flex;
     flex-direction: column;
+    margin: 25px 0;
+    justify-content: center;
+}
+
+.content-informe h2{
+    text-transform: uppercase;
 }
 
 .container-crear-informe form button{
@@ -47,7 +53,7 @@ form .form-group{
     display: grid;
     align-items: center;
     gap: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 25px;
 }
 
 .form-group label{

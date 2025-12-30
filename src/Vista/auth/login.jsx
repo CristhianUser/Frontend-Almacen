@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import React from "react";
 import auth from "../../Servicios/auth/auth";
+import { User, LockKeyhole } from 'lucide-react'
 import { decodeToken } from "../../JwtUtils/jwt";
 import { useNavigate } from "react-router-dom";
 import tokens from "../../JwtUtils/tokenservice";
 import { useAuth } from "../../Context/authcontext";
+import './../../Styles/login.css';
+import loginImage from './../../Imagen/login.jpg';
 
 
 const AuthLogin = () => {
@@ -12,7 +14,7 @@ const AuthLogin = () => {
     const [datos, setDatos] = useState({ documento: '', contraseña: '' });
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
-    const {login} = useAuth();
+    const { login } = useAuth();
 
     const handleChange = (e) => {
         setDatos({
@@ -34,7 +36,7 @@ const AuthLogin = () => {
             if (tokenPayload && tokenPayload.TypeUser) {
                 const roles = tokenPayload.TypeUser;
                 console.log("Roles: ", roles);
-                login(accessToken,refreshToken);
+                login(accessToken, refreshToken);
                 // Usamos .includes() correctamente (ojo a la ortografía)
                 if (roles.includes('ADMIN') || roles.includes('ROLE_ADMIN')) {
                     navigate('/admin/perfil');
@@ -58,29 +60,41 @@ const AuthLogin = () => {
 
     return (
         <div className="login-container">
-            <h2>Inicio de Sesión</h2>
-            <form onSubmit={handleSignIn}>
-                <input
-                    type="text"
-                    name="documento"
-                    value={datos.documento}
-                    onChange={handleChange}
-                    placeholder="Usuario"
-                    required
-                />
-                <input
-                    type="password"
-                    name="contraseña"
-                    value={datos.contraseña}
-                    onChange={handleChange}
-                    placeholder="Contraseña"
-                    required
-                />
-                <button type="submit" disabled={isLoading}>
-                    {isLoading ? 'Verificando...' : 'Iniciar Sesión'}
-                </button>
-            </form>
-            {error && <p style={{ color: 'red' }}>{error}</p>}
+            <div className="login-content">
+                <div className="login-form">
+                    <h2>Inicio de Sesión</h2>
+                    <p>Bienvenido, ingresa correctamente tus credenciales para poder acceder a todas la funcionalidades</p>
+                    <form onSubmit={handleSignIn}>
+                        <div className={`form-group-log ${datos.documento ? 'active' : ''}`}>
+                            <User size={20}/>
+                            <input
+                                type="text"
+                                name="documento"
+                                value={datos.documento}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+                        <div className={`form-group-log ${datos.contraseña ? 'active' : ''}`}>
+                            <LockKeyhole size={20} />
+                            <input
+                                type="password"
+                                name="contraseña"
+                                value={datos.contraseña}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+                        <button type="submit" disabled={isLoading}>
+                            {isLoading ? 'Verificando...' : 'Iniciar Sesión'}
+                        </button>
+                    </form>
+                    {error && <p style={{ color: 'red' }}>{error}</p>}
+                </div>
+                <div className="login-image">
+                    <img src={loginImage} alt="" />
+                </div>
+            </div>
         </div>
     );
 }

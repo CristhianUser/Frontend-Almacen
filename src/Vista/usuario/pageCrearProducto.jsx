@@ -1,14 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom"; // Importación necesaria para redireccionar
+import { useNavigate } from "react-router-dom"; 
 import ProductoServicioUser from "../../Servicios/usuario/productos";
 import './../../Styles/crearProducto.css';
 import image from './../../Imagen/activos.jpg';
 
 const CrearActivoByUsuario = () => {
-    // Inicializamos el hook de navegación
     const navigate = useNavigate();
 
-    // Estados del formulario
     const [producto, setProducto] = useState({
         estado: '',
         nombre: '',
@@ -18,15 +16,13 @@ const CrearActivoByUsuario = () => {
 
     const [fotoFile, setFotoFile] = useState(null);
     const [message, setMessage] = useState('');
-    const [isLoading, setIsLoading] = useState(false); // Estado para deshabilitar el botón al enviar
+    const [isLoading, setIsLoading] = useState(false); 
 
-    // Manejador para inputs de texto y select
     const handleChange = (e) => {
         const { name, value } = e.target;
         setProducto({ ...producto, [name]: value });
     };
 
-    // Manejador para el input de archivo
     const handleFileChange = (e) => {
         if (e.target.files && e.target.files[0]) {
             setFotoFile(e.target.files[0]);
@@ -42,7 +38,7 @@ const CrearActivoByUsuario = () => {
             return;
         }
 
-        setIsLoading(true); // Bloqueamos el formulario
+        setIsLoading(true); 
         const formData = new FormData();
 
         const productoData = {
@@ -52,7 +48,6 @@ const CrearActivoByUsuario = () => {
             descripcion: producto.descripcion,
         };
 
-        // Convertimos el objeto a Blob para que el backend lo reciba como JSON
         const productoBlob = new Blob([JSON.stringify(productoData)], {
             type: 'application/json'
         });
@@ -68,7 +63,6 @@ const CrearActivoByUsuario = () => {
             setProducto({ estado: '', nombre: '', cpu: '', descripcion: '' });
             setFotoFile(null);
 
-            // Redirección después de 1.5 segundos
             setTimeout(() => {
                 navigate("/user/mis-activos");
             }, 1500);
@@ -86,7 +80,7 @@ const CrearActivoByUsuario = () => {
         <div className="activo">
             <div className="container-crear-activo">
                 <div className="content-activo">
-                    <h2>Registrar Nuevo Activo</h2>
+                    <h2>Registra Tu Activo</h2>
                     {message && (
                         <div className={`alerta ${message.includes('éxito') ? 'success' : 'error'}`}>
                             {message}
@@ -101,7 +95,7 @@ const CrearActivoByUsuario = () => {
                                 onChange={handleChange}
                                 required
                             >
-                                <option value="" disabled>Selecciona un estado</option>
+                                <option value="" disabled>SELECCIONA UN ESTADO</option>
                                 <option value="EXCELENTE">EXCELENTE</option>
                                 <option value="REGULAR">REGULAR</option>
                                 <option value="CRITICO">CRITICO</option>
@@ -113,7 +107,7 @@ const CrearActivoByUsuario = () => {
                             <input
                                 type="text"
                                 name="nombre"
-                                placeholder="Ej: Laptop, Mouse, Monitor"
+                                placeholder="Ej: LAPTOP, MOUSE, MONITOR"
                                 value={producto.nombre}
                                 onChange={handleChange}
                                 required
@@ -136,7 +130,6 @@ const CrearActivoByUsuario = () => {
                             <label>Descripción / Características</label>
                             <input
                                 name="descripcion"
-                                placeholder="DETALLES DE CADA ACTIVO"
                                 value={producto.descripcion}
                                 onChange={handleChange}
                                 required

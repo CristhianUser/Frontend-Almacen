@@ -1,13 +1,11 @@
-import { Link } from "react-router-dom"; // Importante para el botón Agregar
+import { Link } from "react-router-dom"; 
 import { useState, useEffect } from "react";
 import InformeServicioUser from "../../Servicios/usuario/informes";
 
 const ListInformeByUsuario = () => {
-    // 1. Corregir la desestructuración de useState (debe usar corchetes [])
-    const [informes, setInformes] = useState([]); // Inicializar con array vacío
+    const [informes, setInformes] = useState([]); 
     const [isLoading, setIsLoading] = useState(true);
 
-    // 2. Usar useEffect en lugar de useFetcher para cargar datos al iniciar
     useEffect(() => {
         InformeServicioUser.allInformeByUsuario()
             .then(response => {
@@ -19,13 +17,12 @@ const ListInformeByUsuario = () => {
             .finally(() => {
                 setIsLoading(false);
             });
-    }, []); // Se ejecuta solo una vez al montar
+    }, []); 
 
     return (
         <div className="container-informe container">
             <div className="titulo-content">
                 <h1 className="titulo">Mis Informes de Fallas</h1>
-                {/* Asegúrate de que la ruta sea la correcta para el usuario */}
                 <Link className="add-btn" to="/user/crear-informe">Reportar Falla</Link>
             </div>
 
@@ -38,7 +35,7 @@ const ListInformeByUsuario = () => {
                             <th>Estado</th>
                             <th>Activo</th>
                             <th>Asunto/Motivo</th>
-                            <th>Descripción</th>
+                               <th>Descripción</th>
                             <th>Fecha</th>
                         </tr>
                     </thead>

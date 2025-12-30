@@ -17,8 +17,6 @@ import ListInformeByUsuario from './Vista/usuario/pageListInformesUsu'
 import CrearActivoByUsuario from './Vista/usuario/pageCrearProducto'
 import './Styles/lista.css'
 import './Styles/global.css'
-import './Styles/actualizar.css'
-import './Styles/crear.css'
 
 
 function App() {

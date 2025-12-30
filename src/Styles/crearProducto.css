@@ -1,82 +1,81 @@
 .activo {
     width: 100%;
     height: 100vh;
-    box-sizing: border-box;
     display: flex;
-    align-items: center;
     justify-content: center;
-}
-
-.container-crear-activo {
-    width: 1000px;
-    height: 500px;
-    display: flex;
-    box-shadow: 0 0 10px 5px #ddd;
-    border-radius: 10px;
     align-items: center;
-    flex-wrap: wrap;
+    background-color: var(--hover);
     overflow: hidden;
 }
 
+.container-crear-activo {
+    display: flex;
+    flex-wrap: wrap;
+    width: 80%;
+    height: 500px;
+    box-shadow: 0 0 5px 10px #e1e1e1;
+}
+
 .content-activo {
-    padding: 10px 15px;
-    flex: 0 0 50%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    gap: 10px;
 }
 
 .content-activo h2 {
-    color: var(--tittle);
     text-transform: uppercase;
-    margin-bottom: 15px;
+    font-size: 22px;
 }
 
 .content-activo form {
+    width: 100%;
+    max-width: 400px;
     display: flex;
     flex-direction: column;
-}
-
-.content-activo form button{
-    background-color: transparent;
-    border: 1px solid var(--success);
-    text-transform: uppercase;
-}
-
-.content-activo form button:hover{
-    background-color: var(--);
+    gap: 10px;
 }
 
 form .form-group-activo {
     display: grid;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 12px;
+    gap: 5px;
+    margin: 5px 0;
 }
 
-.form-group-activo label{
+.form-group-activo label {
     color: #555;
     font-size: 14px;
-    font-weight: 900;
     text-transform: uppercase;
+    font-weight: 900;
 }
 
 .form-group-activo input,
-.form-group-activo select{
-    padding: 8px 5px;
-    text-transform: uppercase;
-    color: var(--black);
-    font-weight: 700;
-    font-size: 12px;
+.form-group-activo select {
+    padding: 7px 5px;
     outline: none;
+    border: none;
+    background-color: transparent;
+    border-bottom: 1px solid transparent;
+    transition: border-bottom 1s ease;
 }
 
 .form-group-activo input:valid,
-.form-group-activo select:valid{
-    border: 1px solid var(--tittle);
+.form-group-activo select:valid {
+    border-bottom: 1px solid var(--tittle);
 }
 
 .content-image-activo {
-    flex: 0 0 50%;
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
 }
 
-.content-image-activo img {
+img {
     width: 100%;
-}
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}   

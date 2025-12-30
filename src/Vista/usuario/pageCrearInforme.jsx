@@ -42,7 +42,7 @@ const CrearInforme = () => {
         <div className="informe">
             <div className="container-crear-informe">
                 <div className="content-informe">
-                    <h2>Reportar Falla de Activo</h2>
+                    <h2>Reporta El Fallo de tu Activo</h2>
                     <form onSubmit={handleSubmit}>
                         <div className="form-group">
                             <label>Selecciona tu Activo:</label>

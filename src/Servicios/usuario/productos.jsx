@@ -11,6 +11,10 @@ class ProductoServicioUser{
         return http.post('api/user/v1/crear-activo', datos);
     }
 
+    actualizarEstadoActivo(id, nuevoEstado){
+        return http.patch(`api/user/v1/${id}/estado`,{estado: nuevoEstado})
+    }
+
 }
 
 export default new ProductoServicioUser();
