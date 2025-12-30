@@ -1,54 +1,58 @@
 import React, { useEffect, useState } from "react";
-import { Smile, Meh, Frown, Search } from 'lucide-react';
+// Añadimos ChevronLeft y ChevronRight para las flechas del slider
+import { Smile, Meh, Frown, ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductoServicioUser from "../../Servicios/usuario/productos";
+import './../../Styles/listProductos.css';
 import { Link } from "react-router-dom";
 
 const ListaActivoByUsuario = () => {
     const [activos, setActivos] = useState([]);
-    const [isLoading, setIsLoading] = useState(true); // Estado de carga para mejor UX
-
+    const [isLoading, setIsLoading] = useState(true);
+    const [currentIndex, setCurrentIndex] = useState(0); 
+    const API_URL = "http://localhost:8080";
 
     const renderEstadoEmoji = (estado) => {
-        const props = { size: 42, color: "#000", strokeWidth: 2.5 };
+        const props = { size: 100, color: "#000", strokeWidth: 2};
         switch (estado) {
-            case 'EXCELENTE':
-                return <Smile {...props} fill="#FFD700" />;
-            case 'REGULAR':
-                return <Meh {...props} fill="#3b82f6" />;
-            case 'CRITICO':
-                return <Frown {...props} fill="#ff0000" />;
-            default:
-                return null;
+            case 'EXCELENTE': return <Smile {...props} fill="#FFD700" />;
+            case 'REGULAR': return <Meh {...props} fill="#3b82f6" />;
+            case 'CRITICO': return <Frown {...props} fill="#ff0000" />;
+            default: return null;
         }
+    };
+
+    const nextSlide = () => {
+        setCurrentIndex((prevIndex) => 
+            prevIndex === activos.length - 1 ? 0 : prevIndex + 1
+        );
+    };
+
+    const prevSlide = () => {
+        setCurrentIndex((prevIndex) => 
+            prevIndex === 0 ? activos.length - 1 : prevIndex - 1
+        );
     };
 
     const handleCambioEstado = async (id, estadoSeleccionado) => {
         try {
             const response = await ProductoServicioUser.actualizarEstadoActivo(id, estadoSeleccionado);
-            console.log("Respuesta servidor:", response.data);
             setActivos(prevActivos =>
                 prevActivos.map(activo =>
                     activo.id === id ? { ...activo, estado: estadoSeleccionado } : activo
                 )
             );
-            
-            console.log(`Activo ${id} cambiado a ${estadoSeleccionado}`);
         } catch (error) {
             console.error("Error al cambiar estado:", error);
         }
     }
 
     useEffect(() => {
-
-        // Llamada al servicio
         ProductoServicioUser.allProductosByUsuario()
             .then(response => {
                 const data = response.data;
-                // Verificamos si es array antes de setearlo
                 if (Array.isArray(data)) {
                     setActivos(data);
                 } else {
-                    console.error("La respuesta no es un array:", data);
                     setActivos([]);
                 }
             })
@@ -57,70 +61,103 @@ const ListaActivoByUsuario = () => {
                 setActivos([]);
             })
             .finally(() => {
-                setIsLoading(false); // Finaliza la carga sea éxito o error
+                setIsLoading(false);
             });
     }, []);
 
     return (
-        <div className="container-productos-user container">
-            <div className="titulo-content">
-                <h1>Lista de Activos Registrados</h1>
-            </div>
+        <div className="container-productos-user">
+            <div className="container-activos">
+                <h2>Lista de tus Activos</h2>
+                
+                {isLoading ? (
+                    <div className="loading">Cargando tus activos...</div>
+                ) : (
+                    <div className="slider-container"> {/* Contenedor relativo para las flechas */}
+                        
+                        {activos.length > 0 ? (
+                            <>
+                                {/* BOTONES DE NAVEGACIÓN */}
+                                <button className="nav-btn prev" onClick={prevSlide}>
+                                    <ChevronLeft size={40} color="#fff" />
+                                </button>
 
-            {isLoading ? (
-                <p>Cargando tus activos...</p>
-            ) : (
-                <div>
-                    {activos.length > 0 ? (
-                        <table className="container-activos-user">
-                            <thead>
-                                <tr>
-                                    <th>Estado</th>
-                                    <th>Actualizar Estado</th>
-                                    <th>Activo</th>
-                                    <th>Modelo (CPU/Laptop/Teclado)</th>
-                                    <th>Descripción</th>
-                                    <th>Accion</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {activos.map((activo) => (
-                                    <tr key={activo.id}>
-                                        <td>{renderEstadoEmoji(activo.estado)}</td>
-                                        <td>
-                                            <div className="estado-buttons">
-                                                <button
-                                                    onClick={() => handleCambioEstado(activo.id, 'EXCELENTE')}
-                                                    title="Excelente"
-                                                    className={activo.estado === 'EXCELENTE' ? 'click' : ''}
-                                                >🟢</button>
-                                                <button
-                                                    onClick={() => handleCambioEstado(activo.id, 'REGULAR')}
-                                                    title="Regular"
-                                                    className={activo.estado === 'REGULAR' ? 'click' : ''}
-                                                >🟡</button>
-                                                <button
-                                                    onClick={() => handleCambioEstado(activo.id, 'CRITICO')}
-                                                    title="Crítico"
-                                                    className={activo.estado === 'CRITICO' ? 'click' : ''}
-                                                >🔴</button>
+                                <div className="lista-activos">
+                                    {/* Mapeamos pero aplicamos clase active solo al índice actual */}
+                                    {activos.map((activo, index) => (
+                                        <div 
+                                            key={activo.id} 
+                                            className={`item-activo ${index === currentIndex ? 'active' : 'inactive'}`}
+                                        >
+                                            <div className="col-activo-info">
+                                                <div className="header-info">
+                                                    <div className="col-emoji">
+                                                        {renderEstadoEmoji(activo.estado)}
+                                                    </div>
+                                                    <div className="textos">
+                                                        <h4>{activo.nombre}</h4>
+                                                        <p className="modelo"><strong>Id:</strong> {activo.id}</p>
+                                                        <p className="modelo"><strong>Modelo:</strong> {activo.cpu}</p>
+                                                        <p className="cpu"><strong>Caracteristicas:</strong>{activo.cpu}</p>
+                                                        <p className="desc"><strong>Descripcion:</strong>{activo.descripcion}</p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="selector-estado">
+                                                    <p>Actualizar estado:</p>
+                                                    <div className="estado-buttons">
+                                                        <button
+                                                            onClick={() => handleCambioEstado(activo.id, 'EXCELENTE')}
+                                                            className={`btn-status excelente ${activo.estado === 'EXCELENTE' ? 'active' : ''}`}
+                                                            title="Excelente"
+                                                        />
+                                                        <button
+                                                            onClick={() => handleCambioEstado(activo.id, 'REGULAR')}
+                                                            className={`btn-status regular ${activo.estado === 'REGULAR' ? 'active' : ''}`}
+                                                            title="Regular"
+                                                        />
+                                                        <button
+                                                            onClick={() => handleCambioEstado(activo.id, 'CRITICO')}
+                                                            className={`btn-status critico ${activo.estado === 'CRITICO' ? 'active' : ''}`}
+                                                            title="Crítico"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div className="col-accion">
+                                                    <Link className="btn-edit">Editar</Link>
+                                                    <Link className="btn-delete">Eliminar</Link>
+                                                </div>
                                             </div>
-                                        </td>
-                                        <td>{activo.nombre}</td>
-                                        <td>{activo.cpu}</td>
-                                        <td>{activo.descripcion}</td>
-                                        <td>
-                                            <Link className="edit-btn">Editar</Link> <Link className="delete-btn">Eliminar</Link>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    ) : (
-                        <p>No tienes activos registrados a tu nombre.</p>
-                    )}
-                </div>
-            )}
+
+                                            <div className="col-activo-img">
+                                                <img src={`${API_URL}${activo.foto}`} alt={activo.nombre} />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <button className="nav-btn next" onClick={nextSlide}>
+                                    <ChevronRight size={40} color="#fff" />
+                                </button>
+
+                                {/* INDICADORES (DOTS) */}
+                                <div className="dots-container">
+                                    {activos.map((_, index) => (
+                                        <div 
+                                            key={index} 
+                                            className={`dot ${index === currentIndex ? 'active' : ''}`}
+                                            onClick={() => setCurrentIndex(index)}
+                                        ></div>
+                                    ))}
+                                </div>
+                            </>
+                        ) : (
+                            <div className="no-data">No tienes activos registrados.</div>
+                        )}
+                    </div>
+                )}
+            </div>
         </div>
     );
 };

@@ -14,18 +14,18 @@
     justify-content: space-evenly;
 }
 
-.titulo{
+.titulo {
     color: var(--tittle);
     font-size: 30px;
 }
 
 .lista thead tr,
-.container-productos-user thead tr{
+.container-productos-user thead tr {
     border-bottom: 1px solid var(--description);
 }
 
-.lista thead tr th ,
-.container-productos-user thead tr th{
+.lista thead tr th,
+.container-productos-user thead tr th {
     color: #555;
     font-weight: 900;
     text-align: center;
@@ -34,7 +34,7 @@
     letter-spacing: 1px;
     width: auto;
     padding: 15px 0;
-    border : 1px solid #ddd;
+    border: 1px solid #ddd;
 }
 
 .lista tbody tr td,
@@ -133,6 +133,7 @@ a {
     text-decoration: none;
     font-weight: 700;
     font-size: 14px;
+    position: relative;
     transition: 1s ease all;
 }
 

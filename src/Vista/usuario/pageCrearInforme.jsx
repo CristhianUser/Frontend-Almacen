@@ -43,11 +43,12 @@ const CrearInforme = () => {
             <div className="container-crear-informe">
                 <div className="content-informe">
                     <h2>Reporta El Fallo de tu Activo</h2>
+                    {mensaje && <p>{mensaje}</p>}
                     <form onSubmit={handleSubmit}>
                         <div className="form-group">
                             <label>Selecciona tu Activo:</label>
                             <select name="idActivo" value={datos.idActivo} onChange={handleChange} required>
-                                <option value="" disabled>-- Seleccione un equipo --</option>
+                                <option value="" disabled>-- SELECCION UN ACTIVO --</option>
                                 {activos.map(a => (
                                     <option key={a.id} value={a.id}>{a.nombre} - {a.cpu}</option>
                                 ))}
@@ -71,7 +72,6 @@ const CrearInforme = () => {
 
                         <button type="submit">Enviar Reporte</button>
                     </form>
-                    {mensaje && <p>{mensaje}</p>}
                 </div>
                 <div className="content-img-informe">
                     <img src={img} alt="" />

@@ -96,12 +96,10 @@ const ActualizarProducto = () => {
         if (fotoFile) {
             formData.append("fotoFile", fotoFile);
         } else {
-            // Si el backend exige el parámetro aunque esté vacío, enviamos un Blob vacío o nada
             formData.append("fotoFile", new Blob(), ""); 
         }
 
         try {
-            // IMPORTANTE: Tu backend espera un POST según tu controlador @PostMapping
             await productoServicio.updateProducto(id, formData);
             navigate("/admin/Lista-Activos"); 
         } catch (error) {
