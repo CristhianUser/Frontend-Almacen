@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Smile, Meh, Frown, Search } from 'lucide-react'; // Añadí Search para el icono
+import { Smile, Meh, Frown, Search } from 'lucide-react'; 
 import { Link } from "react-router-dom";
 import productoServicio from "../../Servicios/admin/productos";
 
 const ProductoList = () => {
     const [productos, setProductos] = useState([]);
-    const [busqueda, setBusqueda] = useState(""); // Estado para el input
+    const [busqueda, setBusqueda] = useState(""); 
     const API_URL = "http://localhost:8080";
 
     const cargarProductos = (termino = "") => {
@@ -22,13 +22,20 @@ const ProductoList = () => {
             }); 
     };
 
-    // useEffect con Debounce para la búsqueda
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
             cargarProductos(busqueda);
         }, 400); // Espera 400ms después de que el usuario deja de escribir
 
         return () => clearTimeout(delayDebounceFn);
+    }, [busqueda]);
+
+    useEffect(() => {
+        if (busqueda !== "") return;
+        const interval = setInterval(() => {
+            cargarProductos();
+        }, 6000);
+        return () => clearInterval(interval);
     }, [busqueda]);
 
     const renderEstadoEmoji = (estado) => {

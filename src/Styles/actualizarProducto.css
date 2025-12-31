@@ -1,0 +1,105 @@
+.container-actualizar-producto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.content-actualizar-producto {
+    width: 90%;
+    height: auto;
+    display: flex;
+    box-shadow: 0 0 10px 5px #e1e1e1;
+    align-items: center;
+    padding: 15px 25px;
+}
+
+.producto-original {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.producto-datos {
+    display: grid;
+    align-items: center;
+    gap: 15px;
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0 10px;
+}
+
+.producto-datos span {
+    color: #555;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 14px;
+}
+
+.producto-datos span p {
+    color: var(--black);
+    margin-top: 7px;
+    font-size: 16px;
+}
+
+.producto-foto {
+    padding: 0 10px;
+    color: #555;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.producto-foto img {
+    margin-top: 10px;
+    width: 150px;
+    border-radius: 500px;
+}
+
+.form-actualizar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding-left: 25px;
+    position: relative;
+}
+
+.input-actualizar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.input-actualizar label {
+    flex: 1;
+    font-size: 12px;
+    color: #555;
+    text-transform: uppercase;
+    font-weight: 900;
+}
+
+.input-actualizar input,
+.input-actualizar select {
+    flex: 1;
+    padding: 5px;
+    outline: none;
+    color: var(--black);
+    font-weight: 900;
+    font-size: 14px;
+}
+
+.preview-container p {
+    color: #555;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.preview-container img {
+    margin-top: 10px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+}

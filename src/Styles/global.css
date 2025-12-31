@@ -1,8 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Quicksand:wght@300..700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Habibi&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Della+Respira&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Glass+Antiqua&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lumanosimo&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Happy+Monkey&display=swap');
 
-*{
-    font-family: "Habibi", sans-serif;
+* {
+    font-family: "Happy Monkey", system-ui;
     font-optical-sizing: auto;
     font-style: normal;
     margin: 0;
@@ -10,17 +14,14 @@
 }
 
 :root {
-    /* Estados: Colores vibrantes */
-    --success: #22c55e;    
+    --success: #22c55e;
     --warn: #f59e0b;
     --danger: #ef4444;
     --white: #fff;
     --black: #000;
     --hover: #f8f8f8;
-    --gris : #ddd;
-
-    /* Tipografía: Jerarquía visual por contraste */
-    --tittle: #210c8dee;      
-    --text: #475569;        
-    --description: #94a3b8; 
+    --gris: #ddd;
+    --tittle: #210c8dee;
+    --text: #475569;
+    --description: #94a3b8;
 }

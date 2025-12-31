@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-// Añadimos ChevronLeft y ChevronRight para las flechas del slider
 import { Smile, Meh, Frown, ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductoServicioUser from "../../Servicios/usuario/productos";
 import './../../Styles/listProductos.css';
@@ -79,11 +78,10 @@ const ListaActivoByUsuario = () => {
                             <>
                                 {/* BOTONES DE NAVEGACIÓN */}
                                 <button className="nav-btn prev" onClick={prevSlide}>
-                                    <ChevronLeft size={40} color="#fff" />
+                                    <ChevronLeft size={40} />
                                 </button>
 
                                 <div className="lista-activos">
-                                    {/* Mapeamos pero aplicamos clase active solo al índice actual */}
                                     {activos.map((activo, index) => (
                                         <div 
                                             key={activo.id} 
@@ -138,7 +136,7 @@ const ListaActivoByUsuario = () => {
                                 </div>
 
                                 <button className="nav-btn next" onClick={nextSlide}>
-                                    <ChevronRight size={40} color="#fff" />
+                                    <ChevronRight size={40} />
                                 </button>
 
                                 {/* INDICADORES (DOTS) */}

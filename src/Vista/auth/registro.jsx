@@ -20,24 +20,39 @@ const AuthRegistro = () => {
     };
 
     const handleSignUp = async (e) => {
-        // Bloqueo preventivo redundante
         if (e && e.preventDefault) e.preventDefault();
 
         setMensaje(null);
         setIsLoading(true);
 
         try {
-            console.log("Intentando conectar a Spring Boot...");
             const response = await auth.signUpUser(datos);
-            console.log("Respuesta recibida:", response.data);
-
-            navigate("/login");
-            setMensaje("¡Usuario registrado con éxito!");
             setDatos({ dni: '', password: '' });
+            setMensaje({ texto: "¡Usuario registrado con éxito!", tipo: "exito" });
+            setTimeout(() => navigate("/login"), 1500);
         } catch (error) {
-            console.error("Error detectado:", error);
-            const errorMsg = error.response?.data?.message || 'Error de conexión / Servidor apagado';
-            setMensaje(`Error: ${errorMsg}`);
+            let textoAMostrar = "Ocurrió un error en el servidor";
+
+            if (error.response) {
+                console.log("Cuerpo del error:", error.response.data);
+
+                // 1. Si Spring envía el objeto estándar de error
+                if (error.response.data && error.response.data.message) {
+                    textoAMostrar = error.response.data.message;
+                }
+                // 2. Si Spring envía solo el string (debido al throw)
+                else if (typeof error.response.data === 'string' && error.response.data.length > 0) {
+                    textoAMostrar = error.response.data;
+                }
+                // 3. Si el status es 403 (Forbidden) y el cuerpo viene vacío
+                else if (error.response.status === 403) {
+                    textoAMostrar = "Error, ya existe un usuario con esas credenciales registrado";
+                }
+            } else if (error.request) {
+                textoAMostrar = "No se pudo conectar con el servidor.";
+            }
+
+            setMensaje({ texto: textoAMostrar, tipo: "error" });
         } finally {
             setIsLoading(false);
         }
@@ -82,14 +97,17 @@ const AuthRegistro = () => {
                             {isLoading ? 'Procesando...' : 'Registrar'}
                         </button>
                     </form>
-
                     {mensaje && (
                         <p style={{
-                            color: mensaje.includes("éxito") ? 'green' : 'red',
+                            color: mensaje.tipo === 'exito' ? '#2ecc71' : '#ff4d4d', // Colores según tipo
                             fontWeight: 'bold',
-                            marginTop: '15px'
+                            marginTop: '15px',
+                            padding: '10px',
+                            backgroundColor: mensaje.tipo === 'exito' ? 'rgba(46, 204, 113, 0.1)' : 'rgba(255, 77, 77, 0.1)',
+                            borderRadius: '5px',
+                            border: `1px solid ${mensaje.tipo === 'exito' ? '#2ecc71' : '#ff4d4d'}`
                         }}>
-                            {mensaje}
+                            {mensaje.texto} {/* <--- IMPORTANTE: Usar .texto */}
                         </p>
                     )}
                 </div>
