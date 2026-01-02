@@ -1,31 +1,36 @@
 import React, { useEffect, useState } from "react";
-import { Smile, Meh, Frown, Search } from 'lucide-react'; 
+import { Smile, Meh, Frown, Search } from 'lucide-react';
 import { Link } from "react-router-dom";
 import productoServicio from "../../Servicios/admin/productos";
+import UsuarioServicio from "../../Servicios/admin/usuarios";
+import './../../Styles/lista.css'
 
 const ProductoList = () => {
     const [productos, setProductos] = useState([]);
-    const [busqueda, setBusqueda] = useState(""); 
+    const [busqueda, setBusqueda] = useState("");
+    const [usuarios, setUsuarios] = useState([]);
+    const [filtroUsuario, setFiltroUsuario] = useState("");
+    const [filtroEstado, setFiltroEstado] = useState("");
+    const [filtroTipo, setFiltroTipo] = useState("");
     const API_URL = "http://localhost:8080";
 
     const cargarProductos = (termino = "") => {
         productoServicio.allProductos(termino)
             .then(response => {
                 const data = response.data;
-                // Simplificamos la validación de la data
                 const lista = Array.isArray(data) ? data : (data?.content || []);
                 setProductos(lista);
             })
             .catch(error => {
                 console.error("Error al cargar productos:", error);
                 setProductos([]);
-            }); 
+            });
     };
 
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
             cargarProductos(busqueda);
-        }, 400); // Espera 400ms después de que el usuario deja de escribir
+        }, 300);
 
         return () => clearTimeout(delayDebounceFn);
     }, [busqueda]);
@@ -38,8 +43,36 @@ const ProductoList = () => {
         return () => clearInterval(interval);
     }, [busqueda]);
 
+    useEffect(() => {
+        UsuarioServicio.allUsuario()
+            .then(response => {
+                const data = response.data;
+                const listaValida = Array.isArray(data) ? data : (data?.content || []);
+                setUsuarios(listaValida);
+            })
+            .catch(error => {
+                console.error("Error al cargar usuarios:", error);
+                setUsuarios([]);
+            });
+    }, []);
+
+    // Esta es la lógica que procesa los filtros en tiempo real
+    const productosFiltrados = productos.filter(producto => {
+        const coincideUsuario = filtroUsuario === "" || producto.usuario === filtroUsuario;
+        const coincideEstado = filtroEstado === "" || producto.estado === filtroEstado;
+        const coincideTipo = filtroTipo === "" || producto.nombre === filtroTipo;
+        return coincideUsuario && coincideEstado && coincideTipo;
+    });
+
+    const limpiarFiltros = () => {
+        setFiltroUsuario("");
+        setFiltroEstado("");
+        setFiltroTipo("");
+        setBusqueda("");
+    };
+
     const renderEstadoEmoji = (estado) => {
-        const props = { size: 42, color: "#000", strokeWidth: 2.5 };
+        const props = { size: 27, color: "#000", strokeWidth: 2.5 };
         switch (estado) {
             case 'EXCELENTE':
                 return <Smile {...props} fill="#FFD700" />;
@@ -53,78 +86,125 @@ const ProductoList = () => {
     };
 
     return (
-        <div className="container-productos container">
-            <div className="titulo-content">
-                <h1 className="titulo">Lista de Activos</h1>
-                <Link className="add-btn" to="/admin/Crear-Activo">Agregar</Link>
-            </div>
+        <div className="container-activos-admin">
+            <div className="content-activos">
+                <div className="titulo-content">
+                    <h1 className="titulo">Lista de Activos</h1>
+                    <Link className="add-btn" to="/admin/Crear-Activo">Agregar</Link>
+                </div>
 
-            <div className="search-container" style={{ margin: "20px 0", position: "relative" }}>
-                <Search 
-                    style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#888" }} 
-                    size={20} 
-                />
-                <input
-                    type="text"
-                    placeholder="Buscar por dispositivo, usuario o apellido..."
-                    value={busqueda}
-                    onChange={(e) => setBusqueda(e.target.value)}
-                    className="search-input"
-                    style={{
-                        padding: "10px 10px 10px 40px",
-                        width: "100%",
-                        borderRadius: "8px",
-                        border: "1px solid #ddd",
-                        fontSize: "16px"
-                    }}
-                />
-            </div> 
+                <div className="search-container" style={{ margin: "20px 0", position: "relative" }}>
+                    <Search
+                        style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#888" }}
+                        size={20}
+                    />
+                    <input
+                        type="text"
+                        placeholder="Buscar por dispositivo, usuario o apellido..."
+                        value={busqueda}
+                        onChange={(e) => setBusqueda(e.target.value)}
+                        className="search-input"
+                        style={{
+                            padding: "10px 10px 10px 40px",
+                            width: "100%",
+                            borderRadius: "8px",
+                            border: "1px solid #ddd",
+                            fontSize: "16px"
+                        }}
+                    />
+                </div>
 
-            <table className="lista-productos lista">
-                <thead>
-                    <tr>
-                        <th>Estado</th>
-                        <th>ID</th>
-                        <th>Usuario</th>
-                        <th>Dispositivo</th>
-                        <th>Modelo</th>
-                        <th>Descripcion</th>
-                        <th>Foto</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {productos.length > 0 ? (
-                        productos.map(producto => (
-                            <tr key={producto.id}>
-                                <td>{renderEstadoEmoji(producto.estado)}</td>                                    
-                                <td>{producto.id}</td>
-                                <td>{producto.usuario}</td>
-                                <td>{producto.nombre}</td>
-                                <td>{producto.cpu}</td>
-                                <td style={{ maxWidth: "200px" }}>{producto.descripcion}</td>
-                                <td>
-                                    <img 
-                                        src={`${API_URL}${producto.foto}`}
-                                        style={{ width: '100px', height: '50px', objectFit: 'cover', borderRadius: "10px" }}
-                                        alt={producto.nombre} 
+                <div className="filter-activos">
+                    <div className="filter-container">
+                        <div className="filter-usuarios" id="usuarios">
+                            <span>Usuarios</span>
+                            {usuarios.map(usuario => {
+                                const nombreCompleto = `${usuario.apellidoPaterno} ${usuario.apellidoMaterno} ${usuario.nombres}`;
+                                return (
+                                    <div className="input-filter-usuario" key={usuario.id}>
+                                        <input
+                                            type="radio"
+                                            name="filtroUsuario"
+                                            checked={filtroUsuario === nombreCompleto}
+                                            onChange={() => setFiltroUsuario(nombreCompleto)}
+                                        />
+                                        <label onClick={() => setFiltroUsuario(nombreCompleto)}>
+                                            {nombreCompleto}
+                                        </label>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <div className="filter-estados">
+                            <span>Estado del Activo</span>
+                            {['EXCELENTE', 'REGULAR', 'CRITICO'].map(est => (
+                                <div className="input-filter-estado" key={est}>
+                                    <input
+                                        type="radio"
+                                        name="filtroEstado"
+                                        value={est}
+                                        checked={filtroEstado === est}
+                                        onChange={(e) => setFiltroEstado(e.target.value)}
                                     />
-                                </td>
-                                <td>
-                                    <Link className="edit-btn" to={`/admin/activo/editar/${producto.id}`}>Editar</Link>
-                                    <Link className="delete-btn">Eliminar</Link>
-                                </td>
-                            </tr>
-                        ))
-                    ) : (
-                        <tr>
-                            <td colSpan="8" style={{ textAlign: 'center', padding: "20px" }}>
-                                {busqueda ? `No se encontraron resultados para "${busqueda}"` : "Cargando activos..."}
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
+                                    <label onClick={() => setFiltroEstado(est)}>{est}</label>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="filter-tipo-activos">
+                            <span>Tipo de Activo</span>
+                            {['CPU', 'PANTALLA', 'MOUSE', 'LAPTOP', 'TECLADO', 'IMPRESORA'].map(tipo => (
+                                <div className="input-filter-activo" key={tipo}>
+                                    <input
+                                        type="radio"
+                                        name="filtroTipo"
+                                        value={tipo}
+                                        checked={filtroTipo === tipo}
+                                        onChange={(e) => setFiltroTipo(e.target.value)}
+                                    />
+                                    <label onClick={() => setFiltroTipo(tipo)}>{tipo}</label>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="filter-accion">
+                            <button type="button">Filtrar</button>
+                            <button type="button" onClick={limpiarFiltros}>Limpiar</button>
+                        </div>
+                    </div>
+
+                    <div className="list-activos">
+                        <div className="activos-flex">
+                            {/* CAMBIO CLAVE: Usamos productosFiltrados en lugar de productos */}
+                            {productosFiltrados.length > 0 ? (
+                                productosFiltrados.map(producto => (
+                                    <div className="activo-card" key={producto.id}>
+                                        <div className="activo-foto">
+                                            <img
+                                                src={`${API_URL}${producto.foto}`}
+                                                alt={producto.nombre}
+                                            />
+                                        </div>
+                                        <div className="activo-datos">
+                                            <p>{renderEstadoEmoji(producto.estado)}</p>
+                                            <p>Usuario: <strong>{producto.usuario}</strong></p>
+                                            <p>Activo: <strong>{producto.nombre}</strong></p>
+                                            <p>Modelo: <strong>{producto.cpu}</strong></p>
+                                            <p>Caracteristicas: <strong>{producto.descripcion}</strong></p>
+                                        </div>
+                                        <div className="activos-accion">
+                                            <Link className="edit-btn" to={`/admin/activo/editar/${producto.id}`}>Editar</Link>
+                                            <Link className="delete-btn">Eliminar</Link>
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                <div style={{ textAlign: 'center', width: '100%', padding: '20px' }}>
+                                    <p>No se encontraron activos que coincidan con los filtros.</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

@@ -40,7 +40,7 @@ const AuthLogin = () => {
 
                 setTimeout(() => {
                     if (roles.includes('ADMIN') || roles.includes('ROLE_ADMIN')) {
-                        navigate('/admin/perfil');
+                        navigate('/admin/profile');
                     } else {
                         navigate('/user/perfil');
                     }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
 import ProductoServicioUser from "../../Servicios/usuario/productos";
 import './../../Styles/crearProducto.css';
 import image from './../../Imagen/activos.jpg';
@@ -16,7 +16,7 @@ const CrearActivoByUsuario = () => {
 
     const [fotoFile, setFotoFile] = useState(null);
     const [message, setMessage] = useState('');
-    const [isLoading, setIsLoading] = useState(false); 
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -38,7 +38,7 @@ const CrearActivoByUsuario = () => {
             return;
         }
 
-        setIsLoading(true); 
+        setIsLoading(true);
         const formData = new FormData();
 
         const productoData = {
@@ -104,14 +104,15 @@ const CrearActivoByUsuario = () => {
 
                         <div className="form-group-activo">
                             <label>Tipo de Activo (Nombre)</label>
-                            <input
-                                type="text"
-                                name="nombre"
-                                placeholder="Ej: LAPTOP, MOUSE, MONITOR"
-                                value={producto.nombre}
-                                onChange={handleChange}
-                                required
-                            />
+                            <select name="nombre" value={producto.nombre} onChange={handleChange}
+                                required>
+                                <option value="" disabled>SELECCION EL TIPO DEL ACTIVO</option>
+                                <option value="CPU">CPU</option>
+                                <option value="PANTALLA">PANTALLA</option>
+                                <option value="TECLADO">TECLADO</option>
+                                <option value="MOUSE">MOUSE</option>
+                                <option value="IMPRESORA">IMPRESORA</option>
+                            </select>
                         </div>
 
                         <div className="form-group-activo">

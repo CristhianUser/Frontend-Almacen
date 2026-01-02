@@ -15,7 +15,7 @@ import ListaActivoByUsuario from './Vista/usuario/pageListProductosUsu'
 import CrearInforme from './Vista/usuario/pageCrearInforme'
 import ListInformeByUsuario from './Vista/usuario/pageListInformesUsu'
 import CrearActivoByUsuario from './Vista/usuario/pageCrearProducto'
-import './Styles/lista.css'
+import ProfileAdmin from './Vista/admin/profileAdmin'
 import './Styles/global.css'
 
 
@@ -32,6 +32,7 @@ function App() {
           <Route exact path="user/mis-informes" element={<ListInformeByUsuario />}></Route>
         </Route>
         <Route element={<RoleGuard requiredRoles={['ADMIN']} />}>
+          <Route exact path="/admin/profile" element={<ProfileAdmin />}></Route>
           <Route exact path="admin/Crear-Activo" element={<ProductoCreate />}></Route>
           <Route exact path="admin/activo/editar/:id" element={<ActualizarProducto />}></Route>
           <Route exact path="/crearInforme" element={<InformeCreate />} ></Route>

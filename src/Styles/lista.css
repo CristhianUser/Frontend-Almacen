@@ -1,159 +1,164 @@
-.lista,
-.container-activos-user {
+.container-activos-admin {
     width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
+    height: auto;
+    overflow: hidden;
+}
+
+.filter-activos {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    padding: 20px 15px;
 }
 
 .titulo-content {
-    text-transform: uppercase;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
+    margin: 50px;
     display: flex;
     align-items: center;
-    justify-content: space-evenly;
-}
-
-.titulo {
-    color: var(--tittle);
-    font-size: 30px;
-}
-
-.lista thead tr,
-.container-productos-user thead tr {
-    border-bottom: 1px solid var(--description);
-}
-
-.lista thead tr th,
-.container-productos-user thead tr th {
-    color: #555;
-    font-weight: 900;
-    text-align: center;
-    text-transform: uppercase;
-    font-size: 13px;
-    letter-spacing: 1px;
-    width: auto;
-    padding: 15px 0;
-    border: 1px solid #ddd;
-}
-
-.lista tbody tr td,
-.container-activos-user tbody tr td {
-    padding: 20px 10px;
-    color: var(--black);
-    font-weight: 600;
-    border-bottom: 1px solid #edf2f7;
-    text-transform: uppercase;
-    font-size: 14px;
-    text-align: center;
-}
-
-.lista tbody tr:hover,
-.container-activos-user tbody tr:hover {
-    transition: 1s ease all;
-    background-color: var(--hover);
-}
-
-a {
-    font-size: 14px;
-    text-transform: uppercase;
-    position: relative;
-    z-index: 10;
+    width: 100%;
+    justify-content: space-around;
 }
 
 .add-btn {
-    color: var(--success);
-    padding: 10px;
+    padding: 10px 5px;
     text-decoration: none;
+    color: var(--black);
     font-weight: 700;
-    transition: 1s ease all;
-    position: relative;
-    border: none;
-    background-color: transparent;
-    text-transform: uppercase;
-    z-index: 10;
-    font-size: 15px;
-    letter-spacing: 1px;
-}
-
-.add-btn::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 100%;
-    background-color: var(--success);
-    z-index: -1;
-    border-radius: 5px;
-    transition: 1s ease all;
-}
-
-.add-btn:hover::after {
-    width: 100%;
+    transition: all .3s ease;
 }
 
 .add-btn:hover {
-    color: var(--white);
+    color: var(--success);
 }
 
-.edit-btn {
-    color: var(--warn);
-    padding: 5px 10px;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 14px;
-    transition: 1s ease all;
+.filter-container {
+    flex: 0 0 23%;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
 }
 
-.edit-btn::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 100%;
-    border-radius: 5px;
-    background-color: var(--warn);
-    z-index: -1;
-    transition: 1s ease all;
+.filter-usuarios,
+.filter-estados,
+.filter-tipo-activos {
+    display: grid;
+    gap: 5px;
 }
 
-.edit-btn:hover::after {
+.filter-usuarios span,
+.filter-estados span,
+.filter-tipo-activos span {
+    text-transform: uppercase;
+    color: #555;
+    font-weight: 900;
+}
+
+.list-activos {
+    flex: 0 0 75%;
+}
+
+.input-filter-usuario,
+.input-filter-estado,
+.input-filter-activo {
+    display: flex;
+    gap: 6px;
+}
+
+.input-filter-usuario label,
+.input-filter-estado label,
+.input-filter-activo label {
+    color: var(--black);
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.activos-flex {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    gap: 15px
+}
+
+.activo-foto img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.activo-datos {
+    display: grid;
+    gap: 3px;
+    margin: 15px 0;
+}
+
+.activo-datos p {
+    display: grid;
+    align-items: center;
+    gap: 2px;
+    text-transform: uppercase;
+    color: #555;
+    font-weight: 900;
+    font-size: 9px;
+}
+
+.activo-datos p strong {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--black);
+}
+
+.activos-accion {
+    margin: 7px 0;
+    display: flex;
+    font-weight: 900;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.activos-accion a {
+    color: var(--black);
+    text-decoration: none;
+    font-size: 14px;
+    transition: all ease .2s;
+    letter-spacing: 1px;
+}
+
+.filter-accion {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+}
+
+.filter-accion button {
+    padding: 7px 15px;
+    background-color: transparent;
+    border: none;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--black);
+    border-bottom: 2px solid transparent;
+    transition: border-bottom .3s ease;
+    letter-spacing: 1px;
+}
+
+.filter-accion button:hover {
+    color: var(--black);
+    border-bottom: 2px solid var(--tittle);
+}
+
+.activo-card {
+    padding: 10px 15px;
+    border-radius: 20px;
+    background-color: #e1e1e1;
+    box-shadow: 0 0 125px 3px var(--white);
 }
 
 .edit-btn:hover {
-    color: var(--white);
-}
-
-.delete-btn {
-    color: var(--danger);
-    padding: 5px 10px;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 14px;
-    position: relative;
-    transition: 1s ease all;
-}
-
-.delete-btn::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 100%;
-    border-radius: 5px;
-    background-color: var(--danger);
-    z-index: -1;
-    transition: 1s ease all;
-}
-
-.delete-btn:hover::after {
-    width: 100%;
+    color: var(--warn);
 }
 
 .delete-btn:hover {
-    color: var(--white);
+    color: var(--danger);
 }

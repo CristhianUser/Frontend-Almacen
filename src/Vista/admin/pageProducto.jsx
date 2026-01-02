@@ -3,6 +3,7 @@ import productoServicio from "../../Servicios/admin/productos";
 import activoImage from './../../Imagen/fondo.jpg'
 import { useNavigate } from "react-router-dom";
 import UsuarioServicio from "../../Servicios/admin/usuarios";
+import './../../Styles/crear.css'
 
 const ProductoCreate = () => {
     const navigate = useNavigate();
@@ -48,7 +49,6 @@ const ProductoCreate = () => {
 
         const formData = new FormData();
 
-        // 1. Preparamos el objeto de datos
         const productoData = {
             idUsuario: parseInt(datos.idUsuario),
             estado: datos.estado,
@@ -57,14 +57,12 @@ const ProductoCreate = () => {
             descripcion: datos.descripcion
         };
 
-        // 2. 🛑 CAMBIO CLAVE: En lugar de enviar un String, enviamos un BLOB con el tipo application/json
-        // Esto permite que @RequestPart en Java lo reconozca y no lo bloquee por seguridad.
         const productoBlob = new Blob([JSON.stringify(productoData)], {
             type: 'application/json'
         });
 
-        formData.append("fotoFile", fotoFile); // Coincide con @RequestPart("fotoFile")
-        formData.append("producto", productoBlob); // Coincide con @RequestPart("producto")
+        formData.append("fotoFile", fotoFile);
+        formData.append("producto", productoBlob);
 
         try {
             // Enviamos el formData completo
@@ -72,7 +70,6 @@ const ProductoCreate = () => {
 
             setMessage(`Producto "${response.data.nombre}" creado con éxito!`);
 
-            // Limpieza del formulario y el input file
             setDatos({ idUsuario: '', nombre: '', cpu: '', descripcion: '' });
             setFotoFile(null);
             e.target.reset();
@@ -96,65 +93,75 @@ const ProductoCreate = () => {
     }
 
     return (
-        <div className="container-create">
-            <div className="content-create">
-                <h2>Crear Activo</h2>
-                <form onSubmit={handleSubmit}>
-                    <div className="form-input">
-                        <label htmlFor="">Usuario</label>
-                        <select name="idUsuario" value={datos.idUsuario} onChange={handleChange}>
-                            <option value="" disabled>Selecciona un usuario...</option>
-                            {usuarios.map(u => (
-                                <option key={u.id} value={u.id}>
-                                    {u.nombres} {u.apellidoPaterno} {u.apellidoMaterno}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="form-input">
-                        <label htmlFor="">Tipo de Activo</label>
-                        <input type="text" name="nombre" value={datos.nombre} onChange={handleChange} placeholder="NOMBRE ACTIVO (CPU/LAPTOP/TECLADO/MOUSE)" required />
-                    </div>
-                    <div className="form-input">
-                        <label htmlFor="">Activo</label>
-                        <input type="text" name="cpu" value={datos.cpu} onChange={handleChange} placeholder="MODELO DEL ACTIVO" required />
-                    </div>
-                    <div className="form-input">
-                        <label htmlFor="">Caracteristicas</label>
-                        <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} placeholder="DESCRIPCION" required />
-                    </div>
-                    <div className="form-input">
-                        <label>Estado del Activo:</label>
-                        <select
-                            name="estado"
-                            value={datos.estado}
-                            onChange={handleChange}
-                            required
-                        >
-                            <option value="" disabled>SELECCIONA UN ESTADO</option>
-                            <option value="EXCELENTE">EXCELENTE</option>
-                            <option value="REGULAR">REGULAR</option>
-                            <option value="CRITICO">CRITICO</option>
-                        </select>
-                    </div>
-                    <div className="form-input">
-                        <label>Foto del Producto:</label>
-                        <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleFileChange}
-                            required
-                        />
-                    </div>
+        <div className="content-create">
+            <div className="container-create">
+                <div className="form-create">
+                    <h2>Crear Activo</h2>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-input">
+                            <label htmlFor="">Usuario</label>
+                            <select name="idUsuario" value={datos.idUsuario} onChange={handleChange}>
+                                <option value="" disabled>Selecciona un usuario...</option>
+                                {usuarios.map(u => (
+                                    <option key={u.id} value={u.id}>
+                                        {u.nombres} {u.apellidoPaterno} {u.apellidoMaterno}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="form-input">
+                            <label htmlFor="">Tipo de Activo</label>
+                            <select name="nombre" value={datos.nombre} onChange={handleChange}>
+                                <option value="" disabled>SELECCION EL TIPO DEL ACTIVO</option>
+                                <option value="CPU">CPU</option>
+                                <option value="LAPTOP">LAPTOP</option>
+                                <option value="TECLADO">TECLADO</option>
+                                <option value="MOUSE">MOUSE</option>
+                                <option value="IMPRESORA">IMPRESORA</option>
+                                <option value="PANTALLA">PANTALLA</option>
+                            </select>
+                        </div>
+                        <div className="form-input">
+                            <label htmlFor="">Activo</label>
+                            <input type="text" name="cpu" value={datos.cpu} onChange={handleChange} placeholder="MODELO DEL ACTIVO" required />
+                        </div>
+                        <div className="form-input">
+                            <label htmlFor="">Caracteristicas</label>
+                            <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} placeholder="DESCRIPCION" required />
+                        </div>
+                        <div className="form-input">
+                            <label>Estado del Activo:</label>
+                            <select
+                                name="estado"
+                                value={datos.estado}
+                                onChange={handleChange}
+                                required
+                            >
+                                <option value="" disabled>SELECCIONA UN ESTADO</option>
+                                <option value="EXCELENTE">EXCELENTE</option>
+                                <option value="REGULAR">REGULAR</option>
+                                <option value="CRITICO">CRITICO</option>
+                            </select>
+                        </div>
+                        <div className="form-input">
+                            <label>Foto del Producto:</label>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleFileChange}
+                                required
+                            />
+                        </div>
 
-                    <button type="submit" disabled={isLoading}>
-                        {isLoading ? 'Guardando...' : 'Crear Producto'}
-                    </button>
-                </form>
-                {message && <p style={{ color: message.includes('éxito') ? 'green' : 'red' }}>{message}</p>}
-            </div>
-            <div className="page-activos">
-                <img src={activoImage} alt="" />
+                        <button type="submit" disabled={isLoading}>
+                            {isLoading ? 'Guardando...' : 'Crear Producto'}
+                        </button>
+                    </form>
+                    {message && <p style={{ color: message.includes('éxito') ? 'green' : 'red' }}>{message}</p>}
+                </div>
+                <div className="page-activos">
+                    <img src={activoImage} alt="" />
+                </div>
             </div>
         </div>
     );
