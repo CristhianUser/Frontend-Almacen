@@ -5,9 +5,9 @@ import './../../Styles/profileAdmin.css';
 
 const ProfileAdmin = () => {
     const secciones = [
-        { id: "activos", titulo: 'ACTIVOS', ruta: '/admin/activos', icon: <Monitor size={32} /> },
-        { id: "usuarios", titulo: 'USUARIOS', ruta: '/admin/usuarios', icon: <Users size={32} /> },
-        { id: "informes", titulo: 'INFORMES', ruta: '/admin/informes', icon: <FileBarChart size={32} /> },
+        { id: "activos", titulo: 'ACTIVOS', ruta: '/admin/Lista-Activos', icon: <Monitor size={32} /> },
+        { id: "usuarios", titulo: 'USUARIOS', ruta: '/admin/Lista-Usuarios', icon: <Users size={32} /> },
+        { id: "informes", titulo: 'INFORMES', ruta: '/admin/Lista-Informes', icon: <FileBarChart size={32} /> },
         { id: "sedes", titulo: 'SEDES', ruta: '/admin/sedes', icon: <MapPin size={32} /> }
     ];
 

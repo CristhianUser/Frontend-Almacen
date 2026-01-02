@@ -100,8 +100,8 @@ const ProductoCreate = () => {
                     <form onSubmit={handleSubmit}>
                         <div className="form-input">
                             <label htmlFor="">Usuario</label>
-                            <select name="idUsuario" value={datos.idUsuario} onChange={handleChange}>
-                                <option value="" disabled>Selecciona un usuario...</option>
+                            <select name="idUsuario" value={datos.idUsuario} onChange={handleChange} required>
+                                <option value="" disabled>SELECCIONA UN USUARIO</option>
                                 {usuarios.map(u => (
                                     <option key={u.id} value={u.id}>
                                         {u.nombres} {u.apellidoPaterno} {u.apellidoMaterno}
@@ -111,7 +111,7 @@ const ProductoCreate = () => {
                         </div>
                         <div className="form-input">
                             <label htmlFor="">Tipo de Activo</label>
-                            <select name="nombre" value={datos.nombre} onChange={handleChange}>
+                            <select name="nombre" value={datos.nombre} onChange={handleChange} required>
                                 <option value="" disabled>SELECCION EL TIPO DEL ACTIVO</option>
                                 <option value="CPU">CPU</option>
                                 <option value="LAPTOP">LAPTOP</option>

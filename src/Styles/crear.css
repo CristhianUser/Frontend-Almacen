@@ -1,49 +1,67 @@
 .content-create{
+    display: flex;
     width: 100vw;
     height: 100vh;
-    display: flex;
+    overflow: hidden;
     align-items: center;
     justify-content: center;
 }
 
 .container-create{
+    width: 80%;
+    height: 500px;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    width: 750px;
-    height: auto;
-    box-shadow: 0 0 2px 2px #e1e1e1;
 }
 
 .form-create{
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 10px;
+    height: 100%;
 }
 
-.form-create .form-input{
+.form-create{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 15px;
+}
+
+.form-create form{
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 15px;
+}
+
+form .form-input{
     display: grid;
-    align-items: center;
-    gap: 8px;
-    margin: 12px 0; 
+    gap: 5px;
 }
 
 .form-input label{
-    color: #555;
     text-transform: uppercase;
-    font-weight: 700;
+    color: #555;
+    font-weight: 900;
+    font-size: 11px;
 }
 
 .form-input input,
 .form-input select,
 .form-input textarea{
-    padding: 8px 5px;
+    padding: 7px 5px;
+    text-transform: uppercase;
+    border: none;
+    border-bottom: 2px solid transparent;
     outline: none;
-    color: var(--black);
-    font-weight: 700;
-    outline: none;
+    transition: all .5s ease;
 }
+
+.form-input input:valid,
+.form-input select:valid,
+.form-input textarea:valid{
+    border-bottom: 1px solid var(--tittle);
+}
+
 
 .page-activos{
     flex: 1;
