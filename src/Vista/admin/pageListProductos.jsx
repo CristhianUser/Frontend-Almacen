@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Smile, Meh, Frown, Search } from 'lucide-react';
+import { Smile, Meh, Frown, Search, Mouse, Trash2, Pencil } from 'lucide-react';
 import { Link } from "react-router-dom";
 import productoServicio from "../../Servicios/admin/productos";
 import UsuarioServicio from "../../Servicios/admin/usuarios";
@@ -55,6 +55,30 @@ const ProductoList = () => {
                 setUsuarios([]);
             });
     }, []);
+
+    const obtenerContadores = () => {
+        const counts = { CPU: 0, PANTALLA: 0, TECLADO: 0, MOUSE: 0, LAPTOP: 0, IMPRESORA: 0 };
+        productos.forEach(p => {
+            if (counts.hasOwnProperty(p.nombre)) counts[p.nombre]++;
+        });
+        return counts;
+    };
+
+    const stats = obtenerContadores();
+
+    const obtenerConteoPorUsuario = () => {
+        const conteo = {};
+        productos.forEach(p => {
+            const user = p.usuario;
+            if (user) {
+                conteo[user] = (conteo[user] || 0) + 1;
+            }
+        });
+
+        return conteo;
+    };
+
+    const conteosUsuarios = obtenerConteoPorUsuario();
 
     // Esta es la lógica que procesa los filtros en tiempo real
     const productosFiltrados = productos.filter(producto => {
@@ -120,6 +144,7 @@ const ProductoList = () => {
                             <span>Usuarios</span>
                             {usuarios.map(usuario => {
                                 const nombreCompleto = `${usuario.apellidoPaterno} ${usuario.apellidoMaterno} ${usuario.nombres}`;
+                                const totalActivos = conteosUsuarios[nombreCompleto] || 0;
                                 return (
                                     <div className="input-filter-usuario" key={usuario.id}>
                                         <input
@@ -131,6 +156,7 @@ const ProductoList = () => {
                                         <label onClick={() => setFiltroUsuario(nombreCompleto)}>
                                             {nombreCompleto}
                                         </label>
+                                        <span className="user-counter">{totalActivos}</span>
                                     </div>
                                 );
                             })}
@@ -161,7 +187,10 @@ const ProductoList = () => {
                                         checked={filtroTipo === tipo}
                                         onChange={(e) => setFiltroTipo(e.target.value)}
                                     />
-                                    <label onClick={() => setFiltroTipo(tipo)}>{tipo}</label>
+                                    <label onClick={() => setFiltroTipo(tipo)}>
+                                        {tipo}
+                                    </label>
+                                    <span className="contador">{stats[tipo] || 0}</span>
                                 </div>
                             ))}
                         </div>
@@ -191,8 +220,8 @@ const ProductoList = () => {
                                             <p>Caracteristicas: <strong>{producto.descripcion}</strong></p>
                                         </div>
                                         <div className="activos-accion">
-                                            <Link className="edit-btn" to={`/admin/activo/editar/${producto.id}`}>Editar</Link>
-                                            <Link className="delete-btn">Eliminar</Link>
+                                            <Link className="edit-btn" to={`/admin/activo/editar/${producto.id}`}><Pencil fill="#fadd39ff" size={24} color="#000" ></Pencil></Link>
+                                            <Link className="delete-btn"><Trash2 fill="#ff7878ff" size={24} color="#000"></Trash2></Link>
                                         </div>
                                     </div>
                                 ))

@@ -145,11 +145,12 @@ const ActualizarProducto = () => {
                     <div className="input-actualizar">
                         <label>Tipo de Activo</label>
                         <select name="nombre" value={productoNuevo.nombre} onChange={handleChange} required>
-                            <option value="Impresora">IMPRESORA</option>
+                            <option value="IMPRESORA">IMPRESORA</option>
                             <option value="CPU">CPU</option>
-                            <option value="Laptop">LAPTOP</option>
-                            <option value="Mouse">MOUSE</option>
-                            <option value="Teclado">TECLADO</option>
+                            <option value="LAPTOP">LAPTOP</option>
+                            <option value="MOUSE">MOUSE</option>
+                            <option value="TECLADO">TECLADO</option>
+                            <option value="PANTALLA">PANTALLA</option>
                         </select>
                     </div>
 

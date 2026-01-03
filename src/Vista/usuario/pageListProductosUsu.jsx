@@ -76,7 +76,6 @@ const ListaActivoByUsuario = () => {
                         
                         {activos.length > 0 ? (
                             <>
-                                {/* BOTONES DE NAVEGACIÓN */}
                                 <button className="nav-btn prev" onClick={prevSlide}>
                                     <ChevronLeft size={40} />
                                 </button>

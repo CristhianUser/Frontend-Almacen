@@ -36,13 +36,14 @@
     display: flex;
     flex-direction: column;
     gap: 30px;
+    padding-right: 10px;
 }
 
 .filter-usuarios,
 .filter-estados,
 .filter-tipo-activos {
     display: grid;
-    gap: 5px;
+    gap: 7px;
 }
 
 .filter-usuarios span,
@@ -62,6 +63,7 @@
 .input-filter-activo {
     display: flex;
     gap: 6px;
+    align-items: center;
 }
 
 .input-filter-usuario label,
@@ -70,6 +72,23 @@
     color: var(--black);
     font-weight: 500;
     font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+.input-filter-usuario  span,
+.input-filter-estado  span,
+.input-filter-activo  span{
+    font-size: 10px;
+    background-color: var(--tittle);
+    color: var(--white);
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
 }
 
 .activos-flex {
@@ -155,10 +174,17 @@
     box-shadow: 0 0 125px 3px var(--white);
 }
 
-.edit-btn:hover {
-    color: var(--warn);
+.activos-accion a svg {
+    transition: stroke-width 0.3s ease, transform 0.2s ease;
+    display: block; /* Evita espacios extra en la base */
 }
 
-.delete-btn:hover {
-    color: var(--danger);
+.edit-btn:hover svg {
+    stroke-width: 2.5; /* Aumenta el grosor */
+    transform: scale(1.1); /* Opcional: un pequeño crecimiento */
+}
+
+.delete-btn:hover svg {
+    stroke-width: 2.5;
+    transform: scale(1.1);
 }
