@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Smile, Meh, Frown, Search, Mouse, Trash2, Pencil } from 'lucide-react';
+import { Smile, Meh, Frown, Search, Mouse, Trash2, Pencil, BookOpenText } from 'lucide-react';
 import { Link } from "react-router-dom";
 import productoServicio from "../../Servicios/admin/productos";
 import UsuarioServicio from "../../Servicios/admin/usuarios";
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
 import './../../Styles/lista.css'
 
 const ProductoList = () => {
@@ -69,7 +71,7 @@ const ProductoList = () => {
     const obtenerConteoPorUsuario = () => {
         const conteo = {};
         productos.forEach(p => {
-            const user = p.usuario;
+            const user = p.usuario ? p.usuario.trim().toUpperCase() : null;
             if (user) {
                 conteo[user] = (conteo[user] || 0) + 1;
             }
@@ -82,9 +84,15 @@ const ProductoList = () => {
 
     // Esta es la lógica que procesa los filtros en tiempo real
     const productosFiltrados = productos.filter(producto => {
-        const coincideUsuario = filtroUsuario === "" || producto.usuario === filtroUsuario;
+        
+        if(!producto.activo) return false;
+
+        const userProducto = (producto.usuario || "").trim().toUpperCase();
+        const userFiltro = (filtroUsuario || "").trim().toUpperCase();
+        const coincideUsuario = filtroUsuario === "" || userProducto === userFiltro;
         const coincideEstado = filtroEstado === "" || producto.estado === filtroEstado;
         const coincideTipo = filtroTipo === "" || producto.nombre === filtroTipo;
+
         return coincideUsuario && coincideEstado && coincideTipo;
     });
 
@@ -108,6 +116,35 @@ const ProductoList = () => {
                 return null;
         }
     };
+
+    const actualizarActivo = (producto) => {
+        const titulo = producto.activo ? '¿Desactivar activo?' : '¿Reactivar activo?';
+        const texto = producto.activo ? 'El activo se ocultara de la lista principal' : 'El activo volvera a la lista principal';
+
+        Swal.fire({
+            title: titulo,
+            icon: 'warning',
+            text: texto,
+            showCancelButton: true,
+            confirmButtonColor: producto.activo ? '#d33' : '#22c55e',
+            confirmButtonText: producto.activo ? 'Si, desactivar' : 'Si, reactivar',
+            cancelButtonColor: '#000',
+            cancelButtonText: 'Cancelar'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    await productoServicio.deleteProducto(producto.id);
+
+
+                    Swal.fire(producto.activo ? 'Desactivado' : 'Reactivado',
+                        `El activo ha sido ${producto.activo ? 'deshabilitado' : 'habilitado'} con éxito.`,
+                        'success');
+                } catch (error) {
+                    Swal.fire('Error', 'No se pudo eliminar el activo.', 'error');
+                }
+            }
+        })
+    }
 
     return (
         <div className="container-activos-admin">
@@ -143,7 +180,7 @@ const ProductoList = () => {
                         <div className="filter-usuarios" id="usuarios">
                             <span>Usuarios</span>
                             {usuarios.map(usuario => {
-                                const nombreCompleto = `${usuario.apellidoPaterno} ${usuario.apellidoMaterno} ${usuario.nombres}`;
+                                const nombreCompleto = `${usuario.nombres} ${usuario.apellidoPaterno} ${usuario.apellidoMaterno}`;
                                 const totalActivos = conteosUsuarios[nombreCompleto] || 0;
                                 return (
                                     <div className="input-filter-usuario" key={usuario.id}>
@@ -214,14 +251,25 @@ const ProductoList = () => {
                                         </div>
                                         <div className="activo-datos">
                                             <p>{renderEstadoEmoji(producto.estado)}</p>
-                                            <p>Usuario: <strong>{producto.usuario}</strong></p>
+                                            <p>Estado: <strong>{producto.activo ? "ACTIVO" : "INACTIVO"}</strong></p>                                            <p>Usuario: <strong>{producto.usuario}</strong></p>
                                             <p>Activo: <strong>{producto.nombre}</strong></p>
                                             <p>Modelo: <strong>{producto.cpu}</strong></p>
                                             <p>Caracteristicas: <strong>{producto.descripcion}</strong></p>
                                         </div>
                                         <div className="activos-accion">
                                             <Link className="edit-btn" to={`/admin/activo/editar/${producto.id}`}><Pencil fill="#fadd39ff" size={24} color="#000" ></Pencil></Link>
-                                            <Link className="delete-btn"><Trash2 fill="#ff7878ff" size={24} color="#000"></Trash2></Link>
+                                            <button
+                                                className="btn-toggle-activo"
+                                                onClick={() => actualizarActivo(producto)}
+                                                title={producto.activo ? "Desactivar" : "Reactivar"}
+                                            >
+                                                {producto.activo ? (
+                                                    <Trash2 fill="#ff7878ff" size={24} color="#000" /> // Icono para eliminar
+                                                ) : (
+                                                    <Mouse fill="#22c55e" size={24} color="#000" /> // Icono para recuperar/reactivar
+                                                )}
+                                            </button>                                            
+                                            <Link className="history-btn"><BookOpenText fill="#69d591ff" size={24} color="#000"></BookOpenText></Link>
                                         </div>
                                     </div>
                                 ))

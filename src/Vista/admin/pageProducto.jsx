@@ -3,7 +3,11 @@ import productoServicio from "../../Servicios/admin/productos";
 import activoImage from './../../Imagen/fondo.jpg'
 import { useNavigate } from "react-router-dom";
 import UsuarioServicio from "../../Servicios/admin/usuarios";
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
 import './../../Styles/crear.css'
+
+const MySwal = withReactContent(Swal);
 
 const ProductoCreate = () => {
     const navigate = useNavigate();
@@ -19,7 +23,16 @@ const ProductoCreate = () => {
     const [usuarios, setUsuarios] = useState([]);
     const [fotoFile, setFotoFile] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [message, setMessage] = useState('');
+
+    // Cargar usuarios al iniciar
+    useEffect(() => {
+        UsuarioServicio.allUsuario().then(response => {
+            setUsuarios(response.data);
+        }).catch(err => {
+            console.error("Error al cargar los usuarios", err);
+            MySwal.fire('Error', 'No se pudieron cargar los usuarios', 'error');
+        });
+    }, [])
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -30,25 +43,48 @@ const ProductoCreate = () => {
         setFotoFile(e.target.files[0]);
     };
 
-    useEffect(() => {
-        UsuarioServicio.allUsuario().then(response => {
-            setUsuarios(response.data);
-        }).catch(err => console.error("Error al cargar los usuarios", err));
-    }, [])
-
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setMessage('');
-        setIsLoading(true);
 
+        // 1. Validación previa
         if (!fotoFile) {
-            setMessage('Por favor, selecciona una imagen para el producto.');
-            setIsLoading(false);
+            MySwal.fire({
+                icon: 'warning',
+                title: 'Falta la imagen',
+                text: 'Por favor, selecciona una foto para el activo.',
+                confirmButtonColor: '#3b82f6'
+            });
             return;
         }
 
-        const formData = new FormData();
+        // 2. Alerta de confirmación antes de procesar
+        const confirmacion = await MySwal.fire({
+            title: '¿Registrar nuevo activo?',
+            text: "Confirma que los datos ingresados son correctos",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, guardar',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#3b82f6',
+            cancelButtonColor: '#d33',
+        });
 
+        if (!confirmacion.isConfirmed) return;
+
+        // 3. Inicio del proceso de guardado
+        setIsLoading(true);
+        
+        // Alerta de "Cargando" (Bloquea la pantalla)
+        MySwal.fire({
+            title: 'Procesando...',
+            text: 'Estamos registrando el activo en el sistema',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        const formData = new FormData();
         const productoData = {
             idUsuario: parseInt(datos.idUsuario),
             estado: datos.estado,
@@ -65,32 +101,37 @@ const ProductoCreate = () => {
         formData.append("producto", productoBlob);
 
         try {
-            // Enviamos el formData completo
             const response = await productoServicio.createProducto(formData);
 
-            setMessage(`Producto "${response.data.nombre}" creado con éxito!`);
+            // 4. ÉXITO
+            await MySwal.fire({
+                icon: 'success',
+                title: '¡Éxito!',
+                text: `El activo "${response.data.nombre}" fue creado correctamente.`,
+                timer: 2000,
+                showConfirmButton: false
+            });
 
-            setDatos({ idUsuario: '', nombre: '', cpu: '', descripcion: '' });
-            setFotoFile(null);
-            e.target.reset();
-            setTimeout(() => {
-                navigate("/admin/Lista-Activos");
-            }, 1000);
+            // Limpiar formulario y navegar
+            navigate("/admin/Lista-Activos");
+
         } catch (error) {
             console.error("Error al crear el producto:", error);
-            const errorMensaje = error.response?.data?.message || "Error al conectar con el servidor.";
+            const errorMensaje = error.response?.data?.message || "Error de conexión con el servidor.";
 
-            if (error.response?.status === 403) {
-                setMessage(`Error 403: No tienes permisos de ADMIN o el formato de la petición fue rechazado.`);
-            } else {
-                setMessage(`Error: ${errorMensaje}`);
-            }
-
+            // 5. ERROR
+            MySwal.fire({
+                icon: 'error',
+                title: 'No se pudo crear',
+                text: error.response?.status === 403 
+                    ? "Error 403: No tienes permisos suficientes." 
+                    : errorMensaje,
+                confirmButtonColor: '#3b82f6'
+            });
         } finally {
             setIsLoading(false);
         }
-
-    }
+    };
 
     return (
         <div className="content-create">
@@ -99,7 +140,7 @@ const ProductoCreate = () => {
                     <h2>Crear Activo</h2>
                     <form onSubmit={handleSubmit}>
                         <div className="form-input">
-                            <label htmlFor="">Usuario</label>
+                            <label>Usuario Responsable</label>
                             <select name="idUsuario" value={datos.idUsuario} onChange={handleChange} required>
                                 <option value="" disabled>SELECCIONA UN USUARIO</option>
                                 {usuarios.map(u => (
@@ -109,10 +150,11 @@ const ProductoCreate = () => {
                                 ))}
                             </select>
                         </div>
+
                         <div className="form-input">
-                            <label htmlFor="">Tipo de Activo</label>
+                            <label>Categoría</label>
                             <select name="nombre" value={datos.nombre} onChange={handleChange} required>
-                                <option value="" disabled>SELECCION EL TIPO DEL ACTIVO</option>
+                                <option value="" disabled>SELECCIONA TIPO</option>
                                 <option value="CPU">CPU</option>
                                 <option value="LAPTOP">LAPTOP</option>
                                 <option value="TECLADO">TECLADO</option>
@@ -121,46 +163,39 @@ const ProductoCreate = () => {
                                 <option value="PANTALLA">PANTALLA</option>
                             </select>
                         </div>
+
                         <div className="form-input">
-                            <label htmlFor="">Activo</label>
-                            <input type="text" name="cpu" value={datos.cpu} onChange={handleChange} placeholder="MODELO DEL ACTIVO" required />
+                            <label>Modelo / CPU</label>
+                            <input type="text" name="cpu" value={datos.cpu} onChange={handleChange} placeholder="Ej: Dell Optiplex 3050" required />
                         </div>
+
                         <div className="form-input">
-                            <label htmlFor="">Caracteristicas</label>
-                            <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} placeholder="DESCRIPCION" required />
+                            <label>Características</label>
+                            <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} placeholder="Detalles técnicos..." required />
                         </div>
+
                         <div className="form-input">
-                            <label>Estado del Activo:</label>
-                            <select
-                                name="estado"
-                                value={datos.estado}
-                                onChange={handleChange}
-                                required
-                            >
-                                <option value="" disabled>SELECCIONA UN ESTADO</option>
+                            <label>Estado Inicial</label>
+                            <select name="estado" value={datos.estado} onChange={handleChange} required>
+                                <option value="" disabled>SELECCIONA ESTADO</option>
                                 <option value="EXCELENTE">EXCELENTE</option>
                                 <option value="REGULAR">REGULAR</option>
                                 <option value="CRITICO">CRITICO</option>
                             </select>
                         </div>
+
                         <div className="form-input">
-                            <label>Foto del Producto:</label>
-                            <input
-                                type="file"
-                                accept="image/*"
-                                onChange={handleFileChange}
-                                required
-                            />
+                            <label>Imagen del Activo</label>
+                            <input type="file" accept="image/*" onChange={handleFileChange} required />
                         </div>
 
-                        <button type="submit" disabled={isLoading}>
-                            {isLoading ? 'Guardando...' : 'Crear Producto'}
+                        <button type="submit" className="btn-save" disabled={isLoading}>
+                            {isLoading ? 'Guardando...' : 'Registrar Activo'}
                         </button>
                     </form>
-                    {message && <p style={{ color: message.includes('éxito') ? 'green' : 'red' }}>{message}</p>}
                 </div>
                 <div className="page-activos">
-                    <img src={activoImage} alt="" />
+                    <img src={activoImage} alt="Fondo Activos" />
                 </div>
             </div>
         </div>

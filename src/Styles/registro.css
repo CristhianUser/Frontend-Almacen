@@ -76,6 +76,10 @@
     color: var(--black);
 }
 
+.form-group-reg input::placeholder{
+    color: var(--red);
+}
+
 .form-group-reg:focus-within,
 .form-group-reg.active {
     border-bottom: 1px solid var(--black);

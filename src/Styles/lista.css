@@ -77,9 +77,9 @@
     justify-content: space-evenly;
 }
 
-.input-filter-usuario  span,
-.input-filter-estado  span,
-.input-filter-activo  span{
+.input-filter-usuario span,
+.input-filter-estado span,
+.input-filter-activo span {
     font-size: 10px;
     background-color: var(--tittle);
     color: var(--white);
@@ -176,15 +176,34 @@
 
 .activos-accion a svg {
     transition: stroke-width 0.3s ease, transform 0.2s ease;
-    display: block; /* Evita espacios extra en la base */
+    display: block;
+    /* Evita espacios extra en la base */
 }
 
 .edit-btn:hover svg {
-    stroke-width: 2.5; /* Aumenta el grosor */
-    transform: scale(1.1); /* Opcional: un pequeño crecimiento */
+    stroke-width: 2.5;
+    /* Aumenta el grosor */
+    transform: scale(1.1);
+    /* Opcional: un pequeño crecimiento */
+    fill: #FFD700;
+}
+
+.btn-toggle-activo {
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
 }
 
 .delete-btn:hover svg {
     stroke-width: 2.5;
     transform: scale(1.1);
+    fill: #ff0000;
+    cursor: pointer;
+}
+
+.history-btn:hover svg {
+    stroke-width: 2.5;
+    fill: #22c55e;
+    transform: scale(1.1);
+    cursor: pointer;
 }

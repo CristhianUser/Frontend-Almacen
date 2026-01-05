@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import auth from "../../Servicios/auth/auth";
-import { User, LockKeyhole } from 'lucide-react'
+import { IdCard, LockKeyhole } from 'lucide-react'
 import { decodeToken } from "../../JwtUtils/jwt";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/authcontext";
@@ -85,11 +85,11 @@ const AuthLogin = () => {
 
                     <form onSubmit={handleSignIn}>
                         <div className={`form-group-log ${datos.documento ? 'active' : ''}`}>
-                            <User size={20} />
+                            <IdCard size={20} />
                             <input
                                 type="text"
                                 name="documento"
-                                placeholder="Número de Documento"
+                                placeholder="Documento || Usuario"
                                 value={datos.documento}
                                 onChange={handleChange}
                                 required

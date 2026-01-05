@@ -21,6 +21,10 @@ class productoServicio {
         return http.post(`api/admin/v1/producto/actualizar/${id}`, datos);
     }
 
+    deleteProducto(id){
+        return http.patch(`api/admin/v1/producto/eliminar/${id}`)
+    }
+
 }
 
 export default new productoServicio();
