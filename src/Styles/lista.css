@@ -41,7 +41,8 @@
 
 .filter-usuarios,
 .filter-estados,
-.filter-tipo-activos {
+.filter-tipo-activos,
+.filter-estado-activo {
     display: grid;
     gap: 7px;
 }
@@ -60,7 +61,8 @@
 
 .input-filter-usuario,
 .input-filter-estado,
-.input-filter-activo {
+.input-filter-activo,
+.input-filter-estado-activo {
     display: flex;
     gap: 6px;
     align-items: center;
@@ -68,7 +70,8 @@
 
 .input-filter-usuario label,
 .input-filter-estado label,
-.input-filter-activo label {
+.input-filter-activo label,
+.input-filter-estado-activo label {
     color: var(--black);
     font-weight: 500;
     font-size: 13px;

@@ -84,8 +84,8 @@ const ProductoList = () => {
 
     // Esta es la lógica que procesa los filtros en tiempo real
     const productosFiltrados = productos.filter(producto => {
-        
-        if(!producto.activo) return false;
+
+        if (!producto.activo) return false;
 
         const userProducto = (producto.usuario || "").trim().toUpperCase();
         const userFiltro = (filtroUsuario || "").trim().toUpperCase();
@@ -199,7 +199,7 @@ const ProductoList = () => {
                             })}
                         </div>
                         <div className="filter-estados">
-                            <span>Estado del Activo</span>
+                            <span>Estado del Equipo</span>
                             {['EXCELENTE', 'REGULAR', 'CRITICO'].map(est => (
                                 <div className="input-filter-estado" key={est}>
                                     <input
@@ -231,6 +231,17 @@ const ProductoList = () => {
                                 </div>
                             ))}
                         </div>
+                        <div className="filter-estado-activo">
+                            <span>Estado Activo</span>
+                            <div className="input-filter-estado-activo">
+                                <input type="radio" value={true} />
+                                <label htmlFor="">Activo</label>
+                            </div>
+                            <div className="input-filter-estado-activo">
+                                <input type="radio" value={false} />
+                                <label htmlFor="">Desactivado</label>
+                            </div>
+                        </div>        
                         <div className="filter-accion">
                             <button type="button">Filtrar</button>
                             <button type="button" onClick={limpiarFiltros}>Limpiar</button>
@@ -268,7 +279,7 @@ const ProductoList = () => {
                                                 ) : (
                                                     <Mouse fill="#22c55e" size={24} color="#000" /> // Icono para recuperar/reactivar
                                                 )}
-                                            </button>                                            
+                                            </button>
                                             <Link className="history-btn"><BookOpenText fill="#69d591ff" size={24} color="#000"></BookOpenText></Link>
                                         </div>
                                     </div>
