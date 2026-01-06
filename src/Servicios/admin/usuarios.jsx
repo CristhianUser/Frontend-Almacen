@@ -3,8 +3,8 @@ import http from "../../JwtUtils/api";
 
 class UsuarioServicio{
 
-    allUsuario(){
-        return http.get('api/admin/v1/listUsuarios');
+    allUsuario(filtro = ""){
+        return http.get('api/admin/v1/listUsuarios',{params:{search: filtro}});
     }
 
     findById(id){

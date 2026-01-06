@@ -1,12 +1,12 @@
 import { useState } from "react";
 import auth from "../../Servicios/auth/auth";
-import { User, LockKeyhole, IdCard } from 'lucide-react'
+import { User, LockKeyhole, IdCard, MapPinHouse, UserSearch} from 'lucide-react'
 import { useNavigate } from "react-router-dom";
 import registroImage from './../../Imagen/login.jpg'
 import './../../Styles/registro.css'
 
 const AuthRegistro = () => {
-    const [datos, setDatos] = useState({ dni: '', nombres: '', apellidos: '', password: '' });
+    const [datos, setDatos] = useState({ dni: '', nombres: '', apellidoPaterno: '', apellidoMaterno: '', sede:'', area:'',password: '' });
     const [mensaje, setMensaje] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -24,6 +24,11 @@ const AuthRegistro = () => {
 
         setMensaje(null);
         setIsLoading(true);
+        if (!datos.dni.trim() || !datos.nombres.trim() || !datos.apellidoPaterno.trim() || !datos.apellidoMaterno.trim() || !datos.password.trim()) {
+            setMensaje({ texto: "Por favor completa todos los campos.", tipo: "error" });
+            setIsLoading(false)
+            return;
+        }
 
         try {
             const response = await auth.signUpUser(datos);
@@ -71,7 +76,7 @@ const AuthRegistro = () => {
                                 type="text"
                                 name="dni"
                                 value={datos.dni}
-                                placeholder="Ej. 74653210 && Angel123"
+                                placeholder="Ej. user123 o documento"
                                 onChange={handleChange}
                                 autoComplete="off"
                                 required
@@ -83,7 +88,7 @@ const AuthRegistro = () => {
                             <input
                                 type="text"
                                 name="nombres"
-                                placeholder="Ej. Luis Angel"
+                                placeholder="Ej. Luis Angel."
                                 value={datos.nombres}
                                 onChange={handleChange}
                                 autoComplete="off"
@@ -91,14 +96,54 @@ const AuthRegistro = () => {
                             />
                         </div>
 
-                        <div className={`form-group-reg ${datos.apellidos ? 'active' : ''}`}>
+                        <div className={`form-group-reg ${datos.apellidoPaterno ? 'active' : ''}`}>
                             <User size={20} />
                             <input
                                 type="text"
-                                name="apellidos"
-                                value={datos.apellidos}
+                                name="apellidoPaterno"
+                                value={datos.apellidoPaterno}
                                 onChange={handleChange}
-                                placeholder="Ej. Nuñez Adriano"
+                                placeholder="Ej. Apellido Paterno."
+                                autoComplete="off"
+                                required
+                            />
+                        </div>
+
+
+                        <div className={`form-group-reg ${datos.apellidoMaterno ? 'active' : ''}`}>
+                            <User size={20} />
+                            <input
+                                type="text"
+                                name="apellidoMaterno"
+                                value={datos.apellidoMaterno}
+                                onChange={handleChange}
+                                placeholder="Ej. Apellido Materno."
+                                autoComplete="off"
+                                required
+                            />
+                        </div>
+
+                        <div className={`form-group-reg ${datos.sede ? 'active' : ''}`}>
+                            <MapPinHouse size={20} />
+                            <input
+                                type="text"
+                                name="sede"
+                                value={datos.sede}
+                                onChange={handleChange}
+                                placeholder="Ej. Lurin, Galvez, Jicamarca."
+                                autoComplete="off"
+                                required
+                            />
+                        </div>
+
+                        <div className={`form-group-reg ${datos.area ? 'active' : ''}`}>
+                            <UserSearch size={20} />
+                            <input
+                                type="text"
+                                name="area"
+                                value={datos.area}
+                                onChange={handleChange}
+                                placeholder="Ej Contabilidad, Sistemas, etc."
                                 autoComplete="off"
                                 required
                             />
@@ -110,13 +155,11 @@ const AuthRegistro = () => {
                                 type="password"
                                 name="password"
                                 value={datos.password}
-                                placeholder="***********"
+                                placeholder="Ingresa una contraseña"
                                 onChange={handleChange}
                                 required
                             />
                         </div>
-
-                        {/* 💡 CAMBIO CRUCIAL: type="button" y onClick */}
                         <button
                             type="button"
                             onClick={handleSignUp}

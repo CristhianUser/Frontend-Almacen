@@ -1,78 +1,130 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import './../../Styles/listUsuarios.css';
+import { Search } from 'lucide-react';
 import UsuarioServicio from "../../Servicios/admin/usuarios";
 
 const UsuarioList = () => {
+    // ESTADOS:
+    // 'usuarios' guarda lo que viene de la base de datos (la verdad del servidor)
     const [usuarios, setUsuarios] = useState([]);
+    // 'busqueda' controla el input de texto (filtro por servidor)
+    const [busqueda, setBusqueda] = useState("");
+    // 'sedeSeleccionada' controla los radio buttons (filtro por cliente)
+    const [sedeSeleccionada, setSedeSeleccionada] = useState("");
 
-    useEffect(() => {
-        UsuarioServicio.allUsuario()
+    // FUNCIÓN DE CARGA: Trae los datos del servidor
+    const cargarUsuario = (termino = "") => {
+        UsuarioServicio.allUsuario(termino)
             .then(response => {
                 const data = response.data;
-                if (Array.isArray(data)) {
-                    setUsuarios(data);
-                } else if (data && Array.isArray(data.content)) {
-                    // Si el backend usa paginación de Spring Data (Page<T>)
-                    setUsuarios(data.content);
-                } else {
-                    // Si no es un array, lo reseteamos a vacío para que .map no falle
-                    console.error("Los datos recibidos no son un array:", data);
-                    setUsuarios([]);
-                }
-            })
-            .catch(error => {
-                console.error("Error al cargar usuarios:", error);
+                // Maneja si la respuesta es un array o un objeto de paginación
+                const lista = Array.isArray(data) ? data : (data?.content || []);
+                setUsuarios(lista);
+            }).catch(error => {
+                console.error("Error al cargar:", error);
                 setUsuarios([]);
-            })
-    }, []);
+            });
+    };
+
+    // EFECTO 1: Búsqueda (Server-side)
+    // Se dispara cada vez que 'busqueda' cambia. Tiene un delay (debounce) para no saturar la API.
+    useEffect(() => {
+        const delayDebounceFn = setTimeout(() => {
+            cargarUsuario(busqueda);
+        }, 500);
+        return () => clearTimeout(delayDebounceFn);
+    }, [busqueda]);
+
+    // EFECTO 2: Auto-refresco
+    // Solo funciona si el usuario NO está buscando nada.
+    useEffect(() => {
+        if (busqueda !== "") return;
+        const interval = setInterval(() => {
+            cargarUsuario();
+        }, 10000);
+        return () => clearInterval(interval);
+    }, [busqueda]);
+
+    // LÓGICA DE FILTRADO (Client-side):
+    // Creamos una nueva lista basada en 'usuarios' pero filtrada por la sede elegida.
+    const usuariosAMostrar = usuarios.filter(usuario => {
+        // Si no hay ninguna sede seleccionada, dejamos pasar a todos (true)
+        if (sedeSeleccionada === "") return true;
+        // Comparamos la sede del usuario con la seleccionada (limpiando espacios y mayúsculas)
+        return (usuario.sede || "").trim().toUpperCase() === sedeSeleccionada.toUpperCase();
+    });
 
     return (
-        <div className="container-usuarios container">
+        <div className="container-usuarios">
+            <div className="usuarios-content">
+                <div className="titulo-content">
+                    <h1 className="titulo">Lista de Usuarios</h1>
+                    <button className="add-btn">Agregar</button>
+                </div>
 
-            <div className="titulo-content">
-                <h1 className="titulo">Lista de Usuarios</h1>
-                <button className="add-btn">Agregar</button>
-            </div>
-            {/* 💡 CORRECCIÓN 3: Estás mapeando categorías, pero el contenedor es una <table>.
-                       Lo más común es que mapees filas (<tr>) o, si no usas <table>, solo divs.
-                       Usaremos una tabla estándar para el ejemplo. */}
+                <div className="container-usuarios-lista">
+                    <div className="filtro-usuarios">
+                        
+                        {/* INPUT DE BÚSQUEDA: Conectado a 'busqueda' y con su 'onChange' */}
+                        <div className="search-input">
+                            <Search />
+                            <input 
+                                type="text" 
+                                value={busqueda}
+                                onChange={(e) => setBusqueda(e.target.value)} 
+                                placeholder="Busca al usuario..." 
+                            />
+                        </div>
 
-            <table className="lista-usuarios lista">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Documento</th>
-                        <th>Nombre</th>
-                        <th>Apellidos</th>
-                        <th>Roles</th>
-                        <th>Accion</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {
-                        Array.isArray(usuarios) && usuarios.length > 0 ? (
-                            usuarios.map(usuario => (
-                                <tr key={usuario.id}>
-                                    <td>{usuario.id}</td>
-                                    <td>{usuario.numeroDoc}</td>
-                                    <td>{usuario.nombres}</td>
-                                    <td>{usuario.apellidoPaterno} {usuario.apellidoMaterno}</td>
-                                    <td>{usuario.roles[0]} {usuario.roles[1]}</td>
-                                    <td>
-                                        <Link className="edit-btn">Editar</Link> <Link className="delete-btn">Eliminar</Link>
-                                    </td>
-                                </tr>
+                        {/* LISTA DE SEDES: Radio Buttons controlados */}
+                        <div className="filtro-sedes">
+                            <div>
+                                <span>Lista de Sedes</span>
+                                {/* Botón para resetear el filtro de sede */}
+                                {sedeSeleccionada && (
+                                    <button onClick={() => setSedeSeleccionada("")} className="btn-limpiar">Limpiar</button>
+                                )}
+                            </div>
+                            {['CHORRILLOS', 'JICAMARCA', 'LURIN', 'HUAYCAN'].map(sede => (
+                                <div className="input-filtro-sede" key={sede}>
+                                    <input 
+                                        id={sede} 
+                                        type="radio" 
+                                        name="sede-grupo" 
+                                        value={sede}
+                                        // IMPORTANTE: checked debe comparar con el estado actual
+                                        checked={sedeSeleccionada === sede}
+                                        onChange={(e) => setSedeSeleccionada(e.target.value)}
+                                    />
+                                    <label htmlFor={sede}>{sede}</label>
+                                    <span>0</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* RENDERIZADO DE RESULTADOS:
+                        Usamos 'usuariosAMostrar' (la lista filtrada) en lugar de 'usuarios' */}
+                    <div className="usuarios-registrados">
+                        {usuariosAMostrar.length > 0 ? (
+                            usuariosAMostrar.map(usuario => (
+                                <div className="usuario-content" key={usuario.id}>
+                                    <span><strong>{usuario.nombres} {usuario.apellidoPaterno} {usuario.apellidoMaterno}</strong></span>
+                                    <span>Sede: <strong>{usuario.sede}</strong></span>
+                                    <span>Area: <strong>{usuario.area}</strong></span>
+                                    <span>Doc/Usuario: <strong>{usuario.numeroDoc}</strong></span>
+                                </div>
                             ))
                         ) : (
-                            <tr>
-                                <td colSpan="3" style={{ textAlign: 'center' }}>No hay datos disponibles</td>
-                            </tr>
-                        )
-                    }
-                </tbody>
-            </table>
+                            <div className="no-data">
+                                <p>No se encontraron resultados para esta búsqueda o sede.</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
         </div>
-    )
-}
+    );
+};
 
 export default UsuarioList;

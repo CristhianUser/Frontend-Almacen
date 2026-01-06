@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Smile, Meh, Frown, Search, Mouse, Trash2, Pencil, BookOpenText } from 'lucide-react';
+import { Smile, Meh, Frown, Search, Archive, Pencil, BookOpenText, BadgeCheck} from 'lucide-react';
 import { Link } from "react-router-dom";
 import productoServicio from "../../Servicios/admin/productos";
 import UsuarioServicio from "../../Servicios/admin/usuarios";
@@ -14,6 +14,7 @@ const ProductoList = () => {
     const [filtroUsuario, setFiltroUsuario] = useState("");
     const [filtroEstado, setFiltroEstado] = useState("");
     const [filtroTipo, setFiltroTipo] = useState("");
+    const [verInactivos, setVerInactivos] = useState(false);
     const API_URL = "http://localhost:8080";
 
     const cargarProductos = (termino = "") => {
@@ -84,15 +85,19 @@ const ProductoList = () => {
 
     // Esta es la lógica que procesa los filtros en tiempo real
     const productosFiltrados = productos.filter(producto => {
+        if (producto.activo === verInactivos) return false;
 
-        if (!producto.activo) return false;
+        if (verInactivos) {
+            if (producto.activo) return false;
+        } else {
+            if (!producto.activo) return false;
+        }
 
         const userProducto = (producto.usuario || "").trim().toUpperCase();
         const userFiltro = (filtroUsuario || "").trim().toUpperCase();
         const coincideUsuario = filtroUsuario === "" || userProducto === userFiltro;
         const coincideEstado = filtroEstado === "" || producto.estado === filtroEstado;
         const coincideTipo = filtroTipo === "" || producto.nombre === filtroTipo;
-
         return coincideUsuario && coincideEstado && coincideTipo;
     });
 
@@ -233,15 +238,19 @@ const ProductoList = () => {
                         </div>
                         <div className="filter-estado-activo">
                             <span>Estado Activo</span>
-                            <div className="input-filter-estado-activo">
-                                <input type="radio" value={true} />
-                                <label htmlFor="">Activo</label>
-                            </div>
-                            <div className="input-filter-estado-activo">
-                                <input type="radio" value={false} />
-                                <label htmlFor="">Desactivado</label>
-                            </div>
-                        </div>        
+                            <button 
+                                className="btn-ctrl-activo"
+                                type="button"
+                                onClick={() => setVerInactivos(!verInactivos)}
+                                style={{
+                                    backgroundColor: verInactivos ? '#fadd39' : '#69d591',
+                                    color: '#000',
+                                    fontWeight: 'bold'
+                                }}
+                            >
+                                {verInactivos ? "Ver Activos" : "Ver Archivados"}
+                            </button>
+                        </div>
                         <div className="filter-accion">
                             <button type="button">Filtrar</button>
                             <button type="button" onClick={limpiarFiltros}>Limpiar</button>
@@ -275,9 +284,9 @@ const ProductoList = () => {
                                                 title={producto.activo ? "Desactivar" : "Reactivar"}
                                             >
                                                 {producto.activo ? (
-                                                    <Trash2 fill="#ff7878ff" size={24} color="#000" /> // Icono para eliminar
+                                                    <Archive fill="#ff7878ff" size={24} color="#000" /> // Icono para eliminar
                                                 ) : (
-                                                    <Mouse fill="#22c55e" size={24} color="#000" /> // Icono para recuperar/reactivar
+                                                    <BadgeCheck fill="#8db3f1ff" size={24} color="#000" /> // Icono para recuperar/reactivar
                                                 )}
                                             </button>
                                             <Link className="history-btn"><BookOpenText fill="#69d591ff" size={24} color="#000"></BookOpenText></Link>

@@ -13,7 +13,7 @@
     display: grid;
 }
 
-.container-activos h2{
+.container-activos h2 {
     text-transform: uppercase;
     color: var(--black);
     font-weight: 900;
@@ -26,27 +26,64 @@
     height: 80vh;
 }
 
-.nav-btn,
-.dots-container {
+.nav-btn{
     position: absolute;
-    display: none;
 }
+
+.nav-btn {
+    background-color: #ddd;
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--black);
+}
+
+.prev {
+    top: 50%;
+    transform: translateY(-50%);
+    left: -50px;
+}
+
+.next {
+    top: 50%;
+    transform: translateY(-50%);
+    right: -50px;
+}
+
 
 .lista-activos {
     width: 100%;
     height: 100%;
+    position: relative;
 }
 
 .active {
     opacity: 1;
     visibility: visible;
+    z-index: 10;
+}
+
+.inactive {
+    opacity: 0;
+    visibility: hidden;
+    z-index: 0;
 }
 
 .item-activo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 
 .item-activo .col-activo-info {
@@ -126,19 +163,19 @@
     border: 2px solid #3b82f6;
 }
 
-.btn-status.critico{
+.btn-status.critico {
     border: 2px solid #ff0000;
 }
 
-.btn-status.excelente.active{
+.btn-status.excelente.active {
     background-color: #FFD700;
 }
 
-.btn-status.regular.active{
+.btn-status.regular.active {
     background-color: #3b82f6;
 }
 
-.btn-status.critico.active{
+.btn-status.critico.active {
     background-color: #ff0000;
 }
 
@@ -148,18 +185,18 @@
     border-radius: 50%;
 }
 
-.col-accion{
+.col-accion {
     display: flex;
     align-items: center;
     justify-content: space-evenly;
 }
 
-.col-accion .btn-edit{
+.col-accion .btn-edit {
     color: var(--warn);
     text-decoration: none;
 }
 
-.col-accion .btn-delete{
+.col-accion .btn-delete {
     color: var(--danger);
-    text-decoration: none;    
+    text-decoration: none;
 }

@@ -61,8 +61,7 @@
 
 .input-filter-usuario,
 .input-filter-estado,
-.input-filter-activo,
-.input-filter-estado-activo {
+.input-filter-activo {
     display: flex;
     gap: 6px;
     align-items: center;
@@ -70,8 +69,7 @@
 
 .input-filter-usuario label,
 .input-filter-estado label,
-.input-filter-activo label,
-.input-filter-estado-activo label {
+.input-filter-activo label {
     color: var(--black);
     font-weight: 500;
     font-size: 13px;
@@ -168,6 +166,11 @@
 .filter-accion button:hover {
     color: var(--black);
     border-bottom: 2px solid var(--tittle);
+}
+
+.btn-ctrl-activo{
+    border: none;
+    padding: 4px 2px;
 }
 
 .activo-card {

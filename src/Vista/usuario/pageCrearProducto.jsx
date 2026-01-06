@@ -3,6 +3,10 @@ import { useNavigate } from "react-router-dom";
 import ProductoServicioUser from "../../Servicios/usuario/productos";
 import './../../Styles/crearProducto.css';
 import image from './../../Imagen/activos.jpg';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+
+const MySwal = withReactContent(Swal);
 
 const CrearActivoByUsuario = () => {
     const navigate = useNavigate();
@@ -33,8 +37,15 @@ const CrearActivoByUsuario = () => {
         e.preventDefault();
         setMessage('');
 
+
         if (!fotoFile) {
-            setMessage('Por favor elige una foto de tu activo para poder registrarlo de manera correcta');
+            MySwal.fire({
+                icon: 'warning',
+                title: 'Error',
+                text: 'Por favor para que se pueda crear tu activo correctamente, sube una foto de tu activo',
+                confirmButtonColor: '#3b82f6',
+                confirmButtonText: 'Regresar'
+            })
             return;
         }
 
@@ -58,7 +69,13 @@ const CrearActivoByUsuario = () => {
         try {
             const response = await ProductoServicioUser.createProductosByUsuario(formData);
 
-            setMessage(`Producto creado con éxito!`);
+            MySwal.fire({
+                icon: 'success',
+                title: 'Activo Creado',
+                text: 'Tu activo se creo correctamente, redirigiendo a tu lista de activos',
+                confirmButtonColor: '#2dfc45ff',
+                confirmButtonText: 'SKERE'
+            })
 
             setProducto({ estado: '', nombre: '', cpu: '', descripcion: '' });
             setFotoFile(null);
@@ -68,9 +85,14 @@ const CrearActivoByUsuario = () => {
             }, 1500);
 
         } catch (error) {
-            console.error("Error al crear el producto:", error);
-            const errorMsg = error.response?.data?.message || 'Error al conectar con el servidor';
-            setMessage(response.data);
+            MySwal.fire({
+                icon: 'error',
+                title: 'La imagen es muy pesada',
+                text: 'Por favor para que se pueda crear tu activo correctamente, sube una foto menor a los 20MB ',
+                confirmButtonColor: '#ff0000',
+                confirmButtonText: 'Regresar'
+            })
+            return;
         } finally {
             setIsLoading(false);
         }
@@ -143,7 +165,6 @@ const CrearActivoByUsuario = () => {
                                 type="file"
                                 accept="image/*"
                                 onChange={handleFileChange}
-                                required
                             />
                         </div>
 
