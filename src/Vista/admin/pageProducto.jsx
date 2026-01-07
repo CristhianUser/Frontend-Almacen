@@ -103,7 +103,6 @@ const ProductoCreate = () => {
         try {
             const response = await productoServicio.createProducto(formData);
 
-            // 4. ÉXITO
             await MySwal.fire({
                 icon: 'success',
                 title: '¡Éxito!',
@@ -112,7 +111,6 @@ const ProductoCreate = () => {
                 showConfirmButton: false
             });
 
-            // Limpiar formulario y navegar
             navigate("/admin/Lista-Activos");
 
         } catch (error) {

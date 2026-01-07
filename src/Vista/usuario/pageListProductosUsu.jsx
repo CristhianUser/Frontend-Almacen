@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Smile, Meh, Frown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Smile, Meh, Frown, ChevronLeft, ChevronRight, Archive, Pencil } from 'lucide-react';
 import ProductoServicioUser from "../../Servicios/usuario/productos";
 import './../../Styles/listProductos.css';
 import { Link } from "react-router-dom";
@@ -97,7 +97,6 @@ const ListaActivoByUsuario = () => {
                     <div className="slider-container">
                         {activos.length > 0 ? (
                             <>
-                                {/* BOTÓN ANTERIOR */}
                                 <button className="nav-btn prev" onClick={prevSlide}>
                                     <ChevronLeft size={40} />
                                 </button>
@@ -148,8 +147,8 @@ const ListaActivoByUsuario = () => {
                                                 </div>
 
                                                 <div className="col-accion">
-                                                    <Link className="btn-edit" to={`/editar/${activo.id}`}>Editar</Link>
-                                                    <Link className="btn-delete">Archivar</Link>
+                                                    <Link className="btn-edit"><Pencil /></Link>
+                                                    <Link className="btn-archive"><Archive /></Link>
                                                 </div>
                                             </div>
 

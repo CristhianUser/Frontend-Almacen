@@ -14,6 +14,8 @@ const ProductoList = () => {
     const [filtroUsuario, setFiltroUsuario] = useState("");
     const [filtroEstado, setFiltroEstado] = useState("");
     const [filtroTipo, setFiltroTipo] = useState("");
+    const [filtroSede, setFiltroSede] = useState("");
+    const [filtroArea, setFiltroArea] = useState("");
     const [verInactivos, setVerInactivos] = useState(false);
     const API_URL = "http://localhost:8080";
 
@@ -83,6 +85,20 @@ const ProductoList = () => {
 
     const conteosUsuarios = obtenerConteoPorUsuario();
 
+    const obtenerContadoresSede = () => {
+        const countSede = {CHORRILLOS: 0, LURIN: 0, ÑAÑA: 0, HUAYCAN: 0, JICAMARCA:0};
+        productos.forEach(producto => {
+            if(countSede.hasOwnProperty(producto.sede)) countSede[producto.sede]++;
+        })
+        return countSede;
+    }
+
+    const conteosSedes = obtenerContadoresSede();
+
+    const obtenerContadoresArea = () => {
+        const countArea = {SISTEMAS:0, OPERACIONES:0, CONTABILIDAD:0, CAJA:0, RECAUDO:0, MATENIMIENTO:0, ALMACEN:0, LIMPIEZA:0, PLAMER:0}
+    }
+
     // Esta es la lógica que procesa los filtros en tiempo real
     const productosFiltrados = productos.filter(producto => {
         if (producto.activo === verInactivos) return false;
@@ -98,13 +114,17 @@ const ProductoList = () => {
         const coincideUsuario = filtroUsuario === "" || userProducto === userFiltro;
         const coincideEstado = filtroEstado === "" || producto.estado === filtroEstado;
         const coincideTipo = filtroTipo === "" || producto.nombre === filtroTipo;
-        return coincideUsuario && coincideEstado && coincideTipo;
+        const coincideArea = filtroArea === "" || producto.area === filtroArea;
+        const coincideSede = filtroSede === "" || producto.sede === filtroSede;
+        return coincideUsuario && coincideEstado && coincideTipo && coincideArea && coincideSede;
     });
 
     const limpiarFiltros = () => {
         setFiltroUsuario("");
         setFiltroEstado("");
         setFiltroTipo("");
+        setFiltroArea("");
+        setFiltroSede("");
         setBusqueda("");
     };
 
@@ -236,6 +256,42 @@ const ProductoList = () => {
                                 </div>
                             ))}
                         </div>
+                        <div className="filter-areas">
+                            <span>Areas</span>
+                            {['OPERACIONES', 'SISTEMAS', 
+                              'CONTABILIDAD', 'CAJA', 
+                              'RECAUDO', 'MANTENIMIENTO',
+                              'ALMACEN', 'LIMPIEZA'].map(area => (
+                                <div className="input-filter-area" key={area}>
+                                    <input 
+                                    type="radio"
+                                    name="filtroArea"
+                                    value={area}
+                                    checked={filtroArea === area}
+                                    onChange={(e) => setFiltroArea(e.target.value)}
+                                    />
+                                    <label htmlFor="">{area}</label>
+                                    <span>0</span>
+                                </div>
+                              ))}
+                        </div>
+                        <div className="filter-sedes">
+                            <span>Sedes</span>
+                            {['CHORRILLOS', 'JICAMARCA',
+                               'ÑAÑA', 'HUAYCAN', 'LURIN'
+                            ].map(local => (
+                                <div className="input-filter-sede" key={local}>
+                                    <input type="radio" 
+                                        name="filtroSede"
+                                        value={local}
+                                        checked = {filtroSede === local}
+                                        onChange={(e) => setFiltroSede(e.target.value)}
+                                    />
+                                    <label htmlFor="">{local}</label>
+                                    <span>0</span>
+                                </div>
+                            ))}
+                        </div>
                         <div className="filter-estado-activo">
                             <span>Estado Activo</span>
                             <button 
@@ -271,7 +327,10 @@ const ProductoList = () => {
                                         </div>
                                         <div className="activo-datos">
                                             <p>{renderEstadoEmoji(producto.estado)}</p>
-                                            <p>Estado: <strong>{producto.activo ? "ACTIVO" : "INACTIVO"}</strong></p>                                            <p>Usuario: <strong>{producto.usuario}</strong></p>
+                                            <p>Estado: <strong>{producto.activo ? "ACTIVO" : "INACTIVO"}</strong></p>                                            
+                                            <p>Usuario: <strong>{producto.usuario}</strong></p>
+                                            <p>Sede: <strong>{producto.sede}</strong></p>
+                                            <p>Area: <strong>{producto.area}</strong></p>
                                             <p>Activo: <strong>{producto.nombre}</strong></p>
                                             <p>Modelo: <strong>{producto.cpu}</strong></p>
                                             <p>Caracteristicas: <strong>{producto.descripcion}</strong></p>

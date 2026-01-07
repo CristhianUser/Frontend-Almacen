@@ -2,7 +2,11 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import productoServicio from "../../Servicios/admin/productos";
 import UsuarioServicio from "../../Servicios/admin/usuarios";
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
 import './../../Styles/actualizarProducto.css';
+
+const MySwal = new withReactContent(Swal);
 
 const ActualizarProducto = () => {
     const { id } = useParams();
@@ -61,7 +65,7 @@ const ActualizarProducto = () => {
         const file = e.target.files[0];
         if (file) {
             setFotoFile(file);
-            setPreview(URL.createObjectURL(file)); // Genera vista previa temporal
+            setPreview(URL.createObjectURL(file));
         }
     };
 
@@ -69,9 +73,24 @@ const ActualizarProducto = () => {
         e.preventDefault();
 
         if (!productoNuevo.idUsuario) {
-            alert("Por favor, selecciona un usuario.");
-            return;
+            return MySwal.fire({
+                icon: 'warning',
+                title: 'Falto seleccionar el usuario',
+                text: 'Seleccionar un usuario al cual el activo va estar asociado',
+                confirmButtonColor: '#3b82f6'
+            });
         }
+
+        const confirmacion = await MySwal.fire({
+            icon: 'question',
+            title: '¿Deseas actualizar el Activo?',
+            text: "Se guardarán los nuevos cambios en la base de datos.",
+            showCancelButton: true,
+            confirmButtonText: 'Sí, guardar',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#3b82f6',
+            cancelButtonColor: '#d33',
+        });
 
         const formData = new FormData();
 
@@ -91,8 +110,29 @@ const ActualizarProducto = () => {
             formData.append("fotoFile", new Blob(), "");
         }
 
+        if (!confirmacion.isConfirmed) return;
+
+        MySwal.fire({
+            title: 'Procesando...',
+            text: 'Estamos actualizando el activo en el sistema',
+            allowOutsideClick: false,
+            showConfirmButton: false, 
+            willOpen: () => {
+                MySwal.showLoading(); 
+            }
+        });
+
         try {
-            await productoServicio.updateProducto(id, formData);
+            const response = await productoServicio.updateProducto(id, formData);
+
+            await MySwal.fire({
+                icon: 'success',
+                title: '¡Éxito!',
+                text: response.data || 'Producto actualizado correctamente',
+                timer: 3000,
+                showConfirmButton: false
+            });
+
             navigate("/admin/Lista-Activos");
         } catch (error) {
             console.error("Error al actualizar:", error);
@@ -132,7 +172,7 @@ const ActualizarProducto = () => {
 
                     <div className="input-actualizar">
                         <label>Reasignar Usuario</label>
-                        <select name="idUsuario" value={productoNuevo.idUsuario} onChange={handleChange} required>
+                        <select name="idUsuario" value={productoNuevo.idUsuario} onChange={handleChange}>
                             <option value="">Selecciona un usuario...</option>
                             {usuarios.map(u => (
                                 <option key={u.id} value={u.id}>

@@ -42,14 +42,18 @@
 .filter-usuarios,
 .filter-estados,
 .filter-tipo-activos,
-.filter-estado-activo {
+.filter-estado-activo,
+.filter-areas,
+.filter-sedes {
     display: grid;
     gap: 7px;
 }
 
 .filter-usuarios span,
 .filter-estados span,
-.filter-tipo-activos span {
+.filter-tipo-activos span,
+.filter-areas span,
+.filter-sedes span {
     text-transform: uppercase;
     color: #555;
     font-weight: 900;
@@ -59,9 +63,15 @@
     flex: 0 0 75%;
 }
 
+.search-container{
+    outline: none;
+}
+
 .input-filter-usuario,
 .input-filter-estado,
-.input-filter-activo {
+.input-filter-activo,
+.input-filter-area,
+.input-filter-sede {
     display: flex;
     gap: 6px;
     align-items: center;
@@ -69,7 +79,9 @@
 
 .input-filter-usuario label,
 .input-filter-estado label,
-.input-filter-activo label {
+.input-filter-activo label,
+.input-filter-area label,
+.input-filter-sede label {
     color: var(--black);
     font-weight: 500;
     font-size: 13px;
@@ -80,7 +92,9 @@
 
 .input-filter-usuario span,
 .input-filter-estado span,
-.input-filter-activo span {
+.input-filter-activo span,
+.input-filter-area span,
+.input-filter-sede span{
     font-size: 10px;
     background-color: var(--tittle);
     color: var(--white);
