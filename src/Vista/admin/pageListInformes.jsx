@@ -54,7 +54,7 @@ const InformeList = () => {
                                     <td>{informe.personaEntity.usua_crea}</td>
                                     <td>{informe.productoEntity.nombre} - {informe.productoEntity.cpu}</td>
                                     <td>{informe.motivo}</td>
-                                    <td>{new Date(informe.fecha).toLocaleDateString('es-ES')}</td>
+                                    <td>{new Date(informe.fechaInforme).toLocaleString('es-ES')}</td>
                                     <td>
                                         <Link className="edit-btn">Editar</Link> <Link className="delete-btn">Eliminar</Link>
                                     </td>

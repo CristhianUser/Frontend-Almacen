@@ -204,7 +204,9 @@
 }
 
 .btn-archive,
-.btn-edit{
+.btn-edit {
+    border: none;
+    background-color: transparent;
     transition: transform .5s ease;
 }
 

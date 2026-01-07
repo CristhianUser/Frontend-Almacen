@@ -1,17 +1,23 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from "react"; // Quitamos 'use'
 import { Smile, Meh, Frown, ChevronLeft, ChevronRight, Archive, Pencil } from 'lucide-react';
 import ProductoServicioUser from "../../Servicios/usuario/productos";
 import './../../Styles/listProductos.css';
 import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
+import withReactContent from "sweetalert2-react-content";
+
+const Myswal = new withReactContent(Swal);
 
 const ListaActivoByUsuario = () => {
-    // ESTADOS
     const [activos, setActivos] = useState([]);
-    const [isLoading, setIsLoading] = useState(true); // Solo para la primera carga
+    const [isLoading, setIsLoading] = useState(true);
     const [currentIndex, setCurrentIndex] = useState(0);
     const API_URL = "http://localhost:8080";
 
-    // 1. FUNCIÓN DE RENDERIZADO DE EMOJIS
+    // 1. FILTRADO: Definimos los operativos primero
+    // Es mejor filtrar aquí para que el carrusel se base en esta lista
+    const activosOperativos = activos.filter(p => p.activo === true);
+
     const renderEstadoEmoji = (estado) => {
         const props = { size: 100, color: "#000", strokeWidth: 2 };
         switch (estado) {
@@ -22,67 +28,63 @@ const ListaActivoByUsuario = () => {
         }
     };
 
-    // 2. CARGA DE DATOS (Sincronización Silenciosa)
-    // Usamos esPrimeraVez para controlar cuándo mostrar el spinner/mensaje de carga
     const cargarDatos = useCallback((esPrimeraVez = false) => {
         if (esPrimeraVez) setIsLoading(true);
-
         ProductoServicioUser.allProductosByUsuario()
             .then(response => {
                 const data = response.data;
                 const nuevaLista = Array.isArray(data) ? data : (data?.content || []);
-                
-                // Actualizamos la lista. React es inteligente: si los datos son iguales, 
-                // no hará cambios visuales bruscos.
                 setActivos(nuevaLista);
             })
-            .catch(error => {
-                console.error("Error al sincronizar activos:", error);
-            })
-            .finally(() => {
-                if (esPrimeraVez) setIsLoading(false);
-            });
+            .catch(error => console.error("Error:", error))
+            .finally(() => { if (esPrimeraVez) setIsLoading(false); });
     }, []);
 
-    // 3. EFECTO DE AUTO-REFRESCO (Polling)
     useEffect(() => {
-        // Primera carga con pantalla de "Cargando..."
         cargarDatos(true);
-
-        // Refrescos cada 5 segundos (Sin pantalla de carga)
-        const interval = setInterval(() => {
-            cargarDatos(false);
-        }, 5000);
-
+        const interval = setInterval(() => cargarDatos(false), 5000);
         return () => clearInterval(interval);
     }, [cargarDatos]);
 
-    // 4. LÓGICA DEL CARRUSEL (Circular)
+    // 3. LÓGICA DEL CARRUSEL (Ahora usa activosOperativos.length)
     const nextSlide = () => {
-        setCurrentIndex((prevIndex) =>
-            prevIndex === activos.length - 1 ? 0 : prevIndex + 1
-        );
+        setCurrentIndex((prev) => (prev === activosOperativos.length - 1 ? 0 : prev + 1));
     };
 
     const prevSlide = () => {
-        setCurrentIndex((prevIndex) =>
-            prevIndex === 0 ? activos.length - 1 : prevIndex - 1
-        );
+        setCurrentIndex((prev) => (prev === 0 ? activosOperativos.length - 1 : prev - 1));
     };
 
-    // 5. CAMBIO DE ESTADO (Emoji)
     const handleCambioEstado = async (id, estadoSeleccionado) => {
         try {
             await ProductoServicioUser.actualizarEstadoActivo(id, estadoSeleccionado);
-            // Actualización optimista: cambiamos el estado local de inmediato para feedback instantáneo
-            setActivos(prevActivos =>
-                prevActivos.map(activo =>
-                    activo.id === id ? { ...activo, estado: estadoSeleccionado } : activo
-                )
-            );
-        } catch (error) {
-            console.error("Error al cambiar estado:", error);
-        }
+            setActivos(prev => prev.map(a => a.id === id ? { ...a, estado: estadoSeleccionado } : a));
+        } catch (error) { console.error(error); }
+    };
+
+    const archivarActivo = (producto) => {
+        Myswal.fire({
+            icon: 'warning',
+            title: '¿Estás seguro?',
+            text: `Se archivará: ${producto.nombre}`,
+            showCancelButton: true,
+            confirmButtonText: 'Sí, desactivar',
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    await ProductoServicioUser.archivarActivo(producto.id);
+                    // Actualizamos el estado local para que el filtro lo detecte
+                    setActivos(prev => prev.map(a => a.id === producto.id ? {...a, activo: false} : a));
+                    
+                    // Si el índice queda huérfano, volvemos al inicio
+                    if (currentIndex >= activosOperativos.length - 1) setCurrentIndex(0);
+
+                    Myswal.fire({ icon: 'success', title: 'Archivado', timer: 1500, showConfirmButton: false });
+                } catch (error) {
+                    Myswal.fire({ icon: 'error', title: 'Error al archivar' });
+                }
+            }
+        });
     };
 
     return (
@@ -90,82 +92,58 @@ const ListaActivoByUsuario = () => {
             <div className="container-activos">
                 <h2>Lista de tus Activos</h2>
 
-                {/* Si es la primera vez, mostramos carga. Luego, el carrusel se mantiene siempre */}
                 {isLoading ? (
-                    <div className="loading">Cargando tus activos...</div>
+                    <div className="loading">Cargando...</div>
                 ) : (
                     <div className="slider-container">
-                        {activos.length > 0 ? (
+                        {/* IMPORTANTE: Usamos activosOperativos aquí */}
+                        {activosOperativos.length > 0 ? (
                             <>
-                                <button className="nav-btn prev" onClick={prevSlide}>
-                                    <ChevronLeft size={40} />
-                                </button>
-
+                                <button className="nav-btn prev" onClick={prevSlide}><ChevronLeft size={40} /></button>
                                 <div className="lista-activos">
-                                    {activos.map((activo, index) => (
+                                    {activosOperativos.map((activo, index) => (
                                         <div
-                                            key={activo.id} // Clave única real para que React no reinicie el div
+                                            key={activo.id}
                                             className={`item-activo ${index === currentIndex ? 'active' : 'inactive'}`}
                                         >
                                             <div className="col-activo-info">
                                                 <div className="header-info">
-                                                    <div className="col-emoji">
-                                                        {renderEstadoEmoji(activo.estado)}
-                                                    </div>
-                                                    
+                                                    <div className="col-emoji">{renderEstadoEmoji(activo.estado)}</div>
                                                     <div className="selector-estado">
-                                                        <p>Actualizar estado:</p>
+                                                        <p>Estado:</p>
                                                         <div className="estado-buttons">
-                                                            <button
-                                                                onClick={() => handleCambioEstado(activo.id, 'EXCELENTE')}
-                                                                className={`btn-status excelente ${activo.estado === 'EXCELENTE' ? 'active' : ''}`}
-                                                                title="Excelente"
-                                                            />
-                                                            <button
-                                                                onClick={() => handleCambioEstado(activo.id, 'REGULAR')}
-                                                                className={`btn-status regular ${activo.estado === 'REGULAR' ? 'active' : ''}`}
-                                                                title="Regular"
-                                                            />
-                                                            <button
-                                                                onClick={() => handleCambioEstado(activo.id, 'CRITICO')}
-                                                                className={`btn-status critico ${activo.estado === 'CRITICO' ? 'active' : ''}`}
-                                                                title="Crítico"
-                                                            />
+                                                            {['EXCELENTE', 'REGULAR', 'CRITICO'].map((est) => (
+                                                                <button
+                                                                    key={est}
+                                                                    onClick={() => handleCambioEstado(activo.id, est)}
+                                                                    className={`btn-status ${est.toLowerCase()} ${activo.estado === est ? 'active' : ''}`}
+                                                                />
+                                                            ))}
                                                         </div>
                                                     </div>
-
                                                     <div className="textos">
                                                         <h4>{activo.nombre}</h4>
-                                                        <p className="estado">
-                                                            <strong>Estado:</strong> {activo.activo ? "OPERATIVO" : "DE BAJA"}
-                                                        </p>
-                                                        <p className="modelo"><strong>Id:</strong> {activo.id}</p>
-                                                        <p className="modelo"><strong>Modelo:</strong> {activo.cpu}</p>
-                                                        <p className="cpu"><strong>Características:</strong> {activo.cpu}</p>
-                                                        <p className="desc"><strong>Descripción:</strong> {activo.descripcion}</p>
+                                                        <p><strong>ID:</strong> {activo.id}</p>
+                                                        <p><strong>Tipo:</strong>{activo.nombre}</p>
+                                                        <p><strong>Modelo:</strong>{activo.cpu}</p>
+                                                        <p><strong>Descripcion:</strong> {activo.descripcion}</p>
                                                     </div>
                                                 </div>
-
                                                 <div className="col-accion">
-                                                    <Link className="btn-edit"><Pencil /></Link>
-                                                    <Link className="btn-archive"><Archive /></Link>
+                                                    <Link to={`/editar-activo/${activo.id}`} className="btn-edit"><Pencil size={20} /></Link>
+                                                    <button onClick={() => archivarActivo(activo)} className="btn-archive"><Archive size={20} /></button>
                                                 </div>
                                             </div>
-
                                             <div className="col-activo-img">
-                                                <img src={`${API_URL}${activo.foto}`} alt={activo.nombre} />
+                                                <img src={activo.foto ? `${API_URL}${activo.foto}` : "/img/placeholder.png"} alt={activo.nombre} />
                                             </div>
                                         </div>
                                     ))}
                                 </div>
-
-                                {/* BOTÓN SIGUIENTE */}
-                                <button className="nav-btn next" onClick={nextSlide}>
-                                    <ChevronRight size={40} />
-                                </button>
+                                <button className="nav-btn next" onClick={nextSlide}><ChevronRight size={40} /></button>
                             </>
                         ) : (
-                            <div className="no-data">No tienes activos registrados.</div>
+                            <div className="no-data">No tienes activos operativos.</div>
                         )}
                     </div>
                 )}

@@ -57,7 +57,6 @@ const ProductoCreate = () => {
             return;
         }
 
-        // 2. Alerta de confirmación antes de procesar
         const confirmacion = await MySwal.fire({
             title: '¿Registrar nuevo activo?',
             text: "Confirma que los datos ingresados son correctos",

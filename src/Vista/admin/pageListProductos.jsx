@@ -160,7 +160,6 @@ const ProductoList = () => {
                 try {
                     await productoServicio.deleteProducto(producto.id);
 
-
                     Swal.fire(producto.activo ? 'Desactivado' : 'Reactivado',
                         `El activo ha sido ${producto.activo ? 'deshabilitado' : 'habilitado'} con éxito.`,
                         'success');
@@ -261,7 +260,7 @@ const ProductoList = () => {
                             {['OPERACIONES', 'SISTEMAS', 
                               'CONTABILIDAD', 'CAJA', 
                               'RECAUDO', 'MANTENIMIENTO',
-                              'ALMACEN', 'LIMPIEZA'].map(area => (
+                              'ALMACEN', 'LIMPIEZA', 'PLAMER'].map(area => (
                                 <div className="input-filter-area" key={area}>
                                     <input 
                                     type="radio"
@@ -270,7 +269,7 @@ const ProductoList = () => {
                                     checked={filtroArea === area}
                                     onChange={(e) => setFiltroArea(e.target.value)}
                                     />
-                                    <label htmlFor="">{area}</label>
+                                    <label onClick={() => setFiltroArea(area)}>{area}</label>
                                     <span>0</span>
                                 </div>
                               ))}
@@ -287,7 +286,7 @@ const ProductoList = () => {
                                         checked = {filtroSede === local}
                                         onChange={(e) => setFiltroSede(e.target.value)}
                                     />
-                                    <label htmlFor="">{local}</label>
+                                    <label onClick={() => setFiltroSede(local)}>{local}</label>
                                     <span>0</span>
                                 </div>
                             ))}
