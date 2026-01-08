@@ -15,11 +15,8 @@
 }
 
 .form-create{
-    flex: 1;
+    flex: 0 0 70%;
     height: 100%;
-}
-
-.form-create{
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -29,12 +26,14 @@
 .form-create form{
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 12px;
     padding: 10px 15px;
 }
 
 form .form-input{
     display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: center;
     gap: 5px;
 }
 
@@ -53,6 +52,7 @@ form .form-input{
     border: none;
     border-bottom: 2px solid transparent;
     outline: none;
+    font-weight: 500;
     transition: all .5s ease;
 }
 
@@ -61,7 +61,6 @@ form .form-input{
 .form-input textarea:valid{
     border-bottom: 1px solid var(--tittle);
 }
-
 
 .page-activos{
     flex: 1;

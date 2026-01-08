@@ -42,7 +42,7 @@ const AuthLogin = () => {
                     if (roles.includes('ADMIN') || roles.includes('ROLE_ADMIN')) {
                         navigate('/admin/profile');
                     } else {
-                        navigate('/user/perfil');
+                        navigate('/user/profile');
                     }
                 }, 1000);
             } else {

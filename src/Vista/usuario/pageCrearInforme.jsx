@@ -1,10 +1,16 @@
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import InformeServicioUser from "../../Servicios/usuario/informes";
 import ProductoServicioUser from "../../Servicios/usuario/productos";
 import './../../Styles/informe.css';
 import img from './../../Imagen/fondo.jpg';
+import Swal from "sweetalert2";
+import withReactContent from "sweetalert2-react-content";
+import { useNavigate } from "react-router-dom";
+const Myswal = new withReactContent(Swal);
+
 
 const CrearInforme = () => {
+    const navigate = useNavigate();
 
     const [datos, setDatos] = useState({
         idActivo: '',
@@ -29,10 +35,25 @@ const CrearInforme = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            // El backend extraerá tu ID de usuario del Token
+            
+            if(!datos.idActivo){
+                Myswal.fire({
+                    icon : 'warning',
+                    text : 'Seleccion algun activo para crear el informe',
+                    confirmButtonText : 'Revisar',
+                    confirmButtonColor : '#ff0000'
+                })
+                return
+            }
+
             await InformeServicioUser.createInforme(datos);
-            setMensaje("Informe enviado con éxito");
+
+            Myswal.fire({
+                icon : 'success',
+                text : 'Informe creado con exito',
+            })
             setDatos({ idActivo: '', motivo: '', descripcion: '', recomendaciones: '' }); // Limpiar
+            navigate('/user/mis-informes')
         } catch (error) {
             setMensaje("Error al enviar el informe");
         }
@@ -47,7 +68,7 @@ const CrearInforme = () => {
                     <form onSubmit={handleSubmit}>
                         <div className="form-group">
                             <label>Selecciona tu Activo:</label>
-                            <select name="idActivo" value={datos.idActivo} onChange={handleChange} required>
+                            <select name="idActivo" value={datos.idActivo} onChange={handleChange}>
                                 <option value="" disabled>-- SELECCION UN ACTIVO --</option>
                                 {activos.map(a => (
                                     <option key={a.id} value={a.id}>{a.nombre} - {a.cpu}</option>

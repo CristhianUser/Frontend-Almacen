@@ -115,11 +115,12 @@
     align-items: center;
     gap: 14px;
     color: var(--black);
-    font-weight: 900
+    font-weight: 400
 }
 
 .textos p strong {
     color: #555;
+    font-weight: 900;
 }
 
 .item-activo .col-activo-img {

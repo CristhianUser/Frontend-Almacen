@@ -18,6 +18,7 @@ const ProductoCreate = () => {
         estado: '',
         cpu: '',
         descripcion: '',
+        edad: '',
     });
 
     const [usuarios, setUsuarios] = useState([]);
@@ -72,7 +73,7 @@ const ProductoCreate = () => {
 
         // 3. Inicio del proceso de guardado
         setIsLoading(true);
-        
+
         // Alerta de "Cargando" (Bloquea la pantalla)
         MySwal.fire({
             title: 'Procesando...',
@@ -89,7 +90,8 @@ const ProductoCreate = () => {
             estado: datos.estado,
             nombre: datos.nombre,
             cpu: datos.cpu,
-            descripcion: datos.descripcion
+            descripcion: datos.descripcion,
+            edad: datos.edad,
         };
 
         const productoBlob = new Blob([JSON.stringify(productoData)], {
@@ -120,8 +122,8 @@ const ProductoCreate = () => {
             MySwal.fire({
                 icon: 'error',
                 title: 'No se pudo crear',
-                text: error.response?.status === 403 
-                    ? "Error 403: No tienes permisos suficientes." 
+                text: error.response?.status === 403
+                    ? "Error 403: No tienes permisos suficientes."
                     : errorMensaje,
                 confirmButtonColor: '#3b82f6'
             });
@@ -179,6 +181,11 @@ const ProductoCreate = () => {
                                 <option value="REGULAR">REGULAR</option>
                                 <option value="CRITICO">CRITICO</option>
                             </select>
+                        </div>
+
+                        <div className="form-input">
+                            <label>Edad del Equipo</label>
+                            <input type="number" name="edad" value={datos.edad} onChange={handleChange} placeholder="Ej: 1 2 3 4 5" required />
                         </div>
 
                         <div className="form-input">

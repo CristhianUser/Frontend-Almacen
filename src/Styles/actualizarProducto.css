@@ -35,18 +35,20 @@
     color: #555;
     font-weight: 900;
     text-transform: uppercase;
-    font-size: 14px;
+    font-size: 11px;
 }
 
 .producto-datos span p {
     color: var(--black);
     margin-top: 7px;
-    font-size: 16px;
+    font-weight: 700;
+    font-size: 13px;
 }
 
 .producto-foto {
     padding: 0 10px;
     color: #555;
+    font-size: 11px;
     font-weight: 900;
     text-transform: uppercase;
 }
@@ -54,7 +56,9 @@
 .producto-foto img {
     margin-top: 10px;
     width: 150px;
+    height: 150px;
     border-radius: 500px;
+    box-shadow: 0 0 4px 2px #555;
 }
 
 .form-actualizar {
@@ -73,7 +77,7 @@
 }
 
 .input-actualizar label {
-    font-size: 12px;
+    font-size: 11px;
     color: #555;
     text-transform: uppercase;
     font-weight: 900;
@@ -84,8 +88,8 @@
     padding: 5px;
     outline: none;
     color: var(--black);
-    font-weight: 900;
-    font-size: 14px;
+    font-weight: 700;
+    font-size: 13px;
 }
 
 .preview-container p {

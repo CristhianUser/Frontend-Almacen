@@ -1,114 +1,102 @@
-.profile-container {
+.carrusel-secciones {
     width: 100vw;
     height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     overflow: hidden;
+    position: relative;
 }
 
-.bento-grid{
-    display: grid;
-    width: 90%;
-    height: 85vh;
+.slider-wrapper {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 1s cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.seccion-container {
+    min-width: 100%;
+    height: 100%;
+    display: flex;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.seccion-imagen {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: #1a1a1a;
+    background-position: center;
+    background-size: cover;
+}
+
+.seccion-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     gap: 15px;
-    /* Creamos una cuadrícula de 3 columnas desiguales */
-    grid-template-columns: 1.2fr 0.8fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    grid-template-areas: 
-        "activos usuarios usuarios"
-        "activos informes sedes";
-}
-
-.bento-item {
-    position: relative;
-    text-decoration: none;
-    overflow: hidden;
-    transition: transform 0.3s ease, filter 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* --- Formas Irregulares --- */
-
-.activos { 
-    grid-area: activos;
-    background: url('./../Imagen/fondactivo.jpg') center/cover;
-    clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
-}
-
-.usuarios { 
-    grid-area: usuarios;
-    background: url('./../Imagen/gerente.jpg') center/cover;
-    clip-path: polygon(5% 0, 100% 0, 100% 100%, 0% 100%);
-}
-
-.informes { 
-    grid-area: informes;
-    background: url('./../Imagen/reportes.jpg') center/cover;
-    clip-path: polygon(0 0, 100% 0, 90% 100%, 15% 100%);
-}
-
-.sedes { 
-    grid-area: sedes;
-    background: url('./../Imagen/chofer.jpg') center/cover;
-    clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
-}
-
-.bento-content {
-    position: relative;
-    z-index: 3;
-    text-align: center;
+    padding: 0 8%;
+    z-index: 10;
     color: white;
 }
 
-.bento-icon {
-    display: block;
-    margin-bottom: 10px;
-    opacity: 0.9;
-    filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
-}
-
-.bento-item p {
-    font-weight: 800;
-    font-size: 1.8rem;
+.seccion-content h2 {
+    font-family: "Sekuya", system-ui;
+    text-transform: uppercase;
+    font-weight: 900;
+    color: var(--black);
     letter-spacing: 4px;
+    font-size: clamp(2rem, 5vw, 4rem);
     margin: 0;
-    padding: 10px 30px;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
 }
 
-.bento-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 100%);
+.seccion-content p{
+    color: var(--black);
+    font-weight: 700;
+}
+
+.btn-seccion {
+    width: fit-content;
+    padding: 10px 25px;
+    background-color: white;
+    color: black;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: bold;
+    position: relative;
     z-index: 1;
-    transition: opacity 0.3s ease;
+    overflow: hidden;
 }
 
-.bento-item:hover {
-    transform: scale(1.02);
-    z-index: 5;
-    filter: saturate(1.2);
+.btn-seccion::after {
+    position: absolute;
+    content: '';
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0%;
+    background-color: #3b82f6;
+    transition: width .3s ease;
+    z-index: -1;
 }
 
-.bento-item:hover .bento-overlay {
-    opacity: 0.4;
+.btn-seccion:hover::after {
+    width: 100%;
 }
 
-@media (max-width: 900px) {
-    .bento-grid {
-        grid-template-columns: 1fr;
-        grid-template-rows: repeat(4, 1fr);
-        grid-template-areas: none;
-    }
-    .bento-item {
-        clip-path: none !important;
-        grid-area: auto !important;
-    }
+.btn-seccion:hover {
+    color: white;
+}
+
+.btn-seccion svg {
+    transition: transform 0.3s ease;
+}
+
+.btn-seccion:hover svg {
+    transform: translateX(5px);
+    color: white;
 }

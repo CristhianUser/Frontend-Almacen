@@ -16,6 +16,7 @@ import CrearInforme from './Vista/usuario/pageCrearInforme'
 import ListInformeByUsuario from './Vista/usuario/pageListInformesUsu'
 import CrearActivoByUsuario from './Vista/usuario/pageCrearProducto'
 import ProfileAdmin from './Vista/admin/profileAdmin'
+import ProfileUser from './Vista/usuario/profileUser'
 import './Styles/global.css'
 
 
@@ -26,6 +27,7 @@ function App() {
         <Route exact path="/login" element={<AuthLogin />}></Route>
         <Route exact path="/registro" element={<AuthRegistro />}></Route>
         <Route element={<RoleGuard requiredRoles={['USER']} />}>
+          <Route exact path="/user/profile" element={<ProfileUser />}></Route>
           <Route exact path="/user/crear-activo" element={<CrearActivoByUsuario />}></Route>
           <Route exact path="/user/mis-activos" element={<ListaActivoByUsuario />}></Route>
           <Route exact path="/user/crear-informe" element={<CrearInforme />}></Route>

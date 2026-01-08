@@ -64,9 +64,7 @@ const UsuarioList = () => {
 
                 <div className="container-usuarios-lista">
                     <div className="filtro-usuarios">
-                        
-                        {/* INPUT DE BÚSQUEDA: Conectado a 'busqueda' y con su 'onChange' */}
-                        <div className="search-input">
+                         <div className="search-input">
                             <Search />
                             <input 
                                 type="text" 
@@ -113,6 +111,7 @@ const UsuarioList = () => {
                                     <span>Sede: <strong>{usuario.sede}</strong></span>
                                     <span>Area: <strong>{usuario.area}</strong></span>
                                     <span>Doc/Usuario: <strong>{usuario.numeroDoc}</strong></span>
+                                    <span>Roles: <strong>{usuario.roles[0]} {usuario.roles[1]}</strong></span>
                                 </div>
                             ))
                         ) : (

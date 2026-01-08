@@ -14,7 +14,7 @@ const ActualizarProducto = () => {
     const API_URL = "http://localhost:8080";
 
     const [productoactual, setDatos] = useState({
-        estado: '', nombre: '', cpu: '', descripcion: '', usuario: ''
+        estado: '', nombre: '', cpu: '', descripcion: '', usuario: '', edad:'', fechaRegistro: ''
     });
 
     const [productoNuevo, setNuevo] = useState({
@@ -23,6 +23,7 @@ const ActualizarProducto = () => {
         nombre: '',
         cpu: '',
         descripcion: '',
+        edad : ''
     });
 
     const [usuarios, setUsuarios] = useState([]);
@@ -38,7 +39,9 @@ const ActualizarProducto = () => {
                 usuario: p.usuario || "Sin asignar",
                 nombre: p.nombre,
                 cpu: p.cpu,
-                descripcion: p.descripcion
+                descripcion: p.descripcion,
+                edad : p.edad,
+                fechaRegistro : p.fechaRegistro
             });
 
             setNuevo({
@@ -46,7 +49,8 @@ const ActualizarProducto = () => {
                 estado: p.estado,
                 nombre: p.nombre,
                 cpu: p.cpu,
-                descripcion: p.descripcion
+                descripcion: p.descripcion,
+                edad: p.edad
             });
             setFotoActual(p.foto);
         }).catch(err => console.error("Error al obtener producto", err));
@@ -99,7 +103,8 @@ const ActualizarProducto = () => {
             estado: productoNuevo.estado,
             nombre: productoNuevo.nombre,
             cpu: productoNuevo.cpu,
-            descripcion: productoNuevo.descripcion
+            descripcion: productoNuevo.descripcion,
+            edad : productoNuevo.edad
         })], { type: 'application/json' });
 
         formData.append("producto", productoBlob);
@@ -150,6 +155,8 @@ const ActualizarProducto = () => {
                         <span>Usuario <p>{productoactual.usuario}</p></span>
                         <span>Tipo <p>{productoactual.nombre}</p></span>
                         <span>Modelo/CPU <p>{productoactual.cpu}</p></span>
+                        <span>Edad Equipo <p>{productoactual.edad} años</p></span>
+                        <span>Fecha Registro <p>{new Date(productoactual.fechaRegistro).toLocaleDateString()}</p></span>
                         <span>Descripción <p>{productoactual.descripcion}</p></span>
                     </div>
                     <div className="producto-foto">
@@ -202,6 +209,11 @@ const ActualizarProducto = () => {
                     <div className="input-actualizar">
                         <label>Descripción detallada</label>
                         <input type="text" name="descripcion" value={productoNuevo.descripcion} onChange={handleChange} required />
+                    </div>
+
+                    <div className="input-actualizar">
+                        <label>Edad del Equipo</label>
+                        <input type="number" name="edad" value={productoNuevo.edad} onChange={handleChange} required />
                     </div>
 
                     <div className="input-actualizar">
