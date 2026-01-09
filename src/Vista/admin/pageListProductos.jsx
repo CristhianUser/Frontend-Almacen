@@ -7,7 +7,6 @@ import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import './../../Styles/lista.css';
 
-// LIBRERÍAS DE EXPORTACIÓN
 import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable'; // Importación directa del plugin
@@ -318,7 +317,7 @@ const ProductoList = () => {
                                             <p>Activo: <strong>{producto.nombre}</strong></p>
                                             <p>Modelo: <strong>{producto.cpu}</strong></p>
                                             <p>Edad Equipo: <strong>{producto.edad} años</strong></p>
-                                            <p>Fecha Registro : <strong>{new Date(producto.fechaRegistro).toLocaleDateString()}</strong> </p>
+                                            <p>Fecha Registro : <strong>{new Date(producto.fechaRegistro).toLocaleString()}</strong> </p>
                                         </div>
                                         <div className="activos-accion">
                                             <Link className="edit-btn" to={`/admin/activo/editar/${producto.id}`}><Pencil fill="#fadd39ff" size={24} color="#000" /></Link>

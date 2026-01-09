@@ -11,13 +11,13 @@
 .container-crear-activo {
     display: flex;
     flex-wrap: wrap;
-    width: 80%;
+    width: 90%;
     height: 500px;
     box-shadow: 0 0 5px 10px #e1e1e1;
 }
 
 .content-activo {
-    flex: 1;
+    flex: 0 0 60%;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -33,9 +33,8 @@
 
 .content-activo form {
     width: 100%;
-    max-width: 400px;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
     gap: 10px;
 }
 

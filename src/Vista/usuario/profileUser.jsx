@@ -10,8 +10,8 @@ import sedeImg from './../../Imagen/sedeImg.jpg'
 const ProfileUser = () => {
 
     const secciones = [
-        { id: "activos", titulo: 'ACTIVOS', img: activoImg, ruta: '/user/mis-activos', crear:'/user/crear-activo', icon: <Monitor size={32} /> },
-        { id: "informes", titulo: 'INFORMES', img: informeImg, ruta: '/user/mis-informes', crear:'/user/crear-informe' ,icon: <FileBarChart size={32} /> },
+        { id: "activos", titulo: 'TUS ACTIVOS', img: activoImg, ruta: '/user/mis-activos', crear:'/user/crear-activo', icon: <Monitor size={32} /> },
+        { id: "informes", titulo: 'TUS INFORMES', img: informeImg, ruta: '/user/mis-informes', crear:'/user/crear-informe' ,icon: <FileBarChart size={32} /> },
     ];
 
     const [indice, setIndice] = useState(0);

@@ -49,7 +49,7 @@ const ListInformeByUsuario = () => {
                                     <td>{inf.producto}</td>
                                     <td>{inf.motivo}</td>
                                     <td>{inf.descripcion}</td>
-                                    <td>{new Date(inf.fechaCrea || inf.fecha).toLocaleDateString()}</td>
+                                    <td>{new Date(inf.fechaCrea || inf.fecha).toLocaleString()}</td>
                                 </tr>
                             ))
                         ) : (

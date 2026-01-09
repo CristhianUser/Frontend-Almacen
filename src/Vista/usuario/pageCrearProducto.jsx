@@ -15,7 +15,8 @@ const CrearActivoByUsuario = () => {
         estado: '',
         nombre: '',
         cpu: '',
-        descripcion: ''
+        descripcion: '',
+        edad:''
     });
 
     const [fotoFile, setFotoFile] = useState(null);
@@ -56,6 +57,7 @@ const CrearActivoByUsuario = () => {
             estado: producto.estado,
             nombre: producto.nombre,
             cpu: producto.cpu,
+            edad: producto.edad,
             descripcion: producto.descripcion,
         };
 
@@ -149,12 +151,26 @@ const CrearActivoByUsuario = () => {
                             />
                         </div>
 
+                        
+                        <div className="form-group-activo">
+                            <label>Edad Equipo</label>
+                            <input
+                                type="number"
+                                name="edad"
+                                placeholder="Ej: 1 - 2 - 3"
+                                value={producto.edad}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+
                         <div className="form-group-activo">
                             <label>Descripción / Características</label>
                             <input
                                 name="descripcion"
                                 value={producto.descripcion}
                                 onChange={handleChange}
+                                placeholder="CARACTERISITICA DE TU ACTIVO"
                                 required
                             />
                         </div>
