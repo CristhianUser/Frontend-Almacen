@@ -1,0 +1,233 @@
+.container-informes {
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px;
+    background-color: #f4f7f6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    }
+
+.titulo-informes {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+    margin: 80px 0 30px 0; 
+}
+
+.titulo-informes .titulo {
+    text-transform: uppercase;
+    font-size: 24px;
+    color: #333;
+    margin: 0;
+}
+
+.search-usuario {
+    width: 90%;
+    margin-bottom: 25px;
+}
+
+.search-usuario input {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* Estilos de la Tabla */
+.lista-informes {
+    width: 90%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.lista-informes thead {
+    background-color: #343a40;
+    color: #ffffff;
+}
+
+.lista-informes thead tr th {
+    text-transform: uppercase;
+    padding: 15px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-align: left;
+}
+
+.lista-informes tbody tr {
+    border-bottom: 1px solid #eee;
+    transition: background 0.2s;
+}
+
+.lista-informes tbody .SOLUCIONADO{
+    background-color: #9ffeb5;
+}
+
+.lista-informes tbody .EN_PROCESO{
+    background-color: #f0ce68;
+}
+
+.lista-informes tbody .EN_ESPERA{
+    background-color: #79baff;
+}
+
+.lista-informes tbody .CANCELADO{
+    background-color: #f48181;
+}
+
+.lista-informes tbody tr:hover {
+    background-color: #f9f9f9;
+}
+
+.lista-informes tbody tr td {
+    padding: 15px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--black);
+    vertical-align: middle;
+}
+
+.lista-informes tbody tr td span{    
+    font-weight: 600;
+    color: #020;
+}
+
+.lista-informes tbody tr td small{
+    font-weight: 500;
+    color: var(--black);
+    font-size: 13px;
+}
+
+.edit-btn, .delete-btn {
+    display: inline-block;
+    padding: 6px 12px;
+    margin-right: 8px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.edit-btn {
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+
+.edit-btn:hover {
+    background-color: #007bff;
+    color: #fff;
+}
+
+.delete-btn {
+    color: #17a2b8;
+    border: 1px solid #17a2b8;
+}
+
+.delete-btn:hover {
+    background-color: #17a2b8;
+    color: #fff;
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    width: 500px;
+    max-width: 90%;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #333;
+    font-size: 20px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.form-group-modal {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group-modal label {
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #444;
+}
+
+.form-group-modal select, 
+.form-group-modal textarea {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-family: inherit;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn-close {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-save {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-save:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.badge.RESUELTO { background: #d4edda; color: #155724; }
+.badge.PENDIENTE { background: #fff3cd; color: #856404; }
+
+.edit-btn:disabled {
+    border-color: #ccc;
+    color: #ccc;
+    cursor: not-allowed;
+}

@@ -11,6 +11,16 @@ class InformeServicio{
         return http.post('api/admin/v1/createInforme', datos); 
     }
 
+    respuestaInforme(id, estado, respuesta){
+        return http.put('api/admin/v1/respuestaInforme', null,{
+            params : {
+                id: id,
+                estado: estado,
+                respuesta: respuesta
+            }
+        })
+    }
+
 }
 
 export default new InformeServicio();

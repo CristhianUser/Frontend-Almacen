@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react"; 
 import InformeServicioUser from "../../Servicios/usuario/informes";
 import ProductoServicioUser from "../../Servicios/usuario/productos";
 import './../../Styles/informe.css';
@@ -6,8 +6,8 @@ import img from './../../Imagen/fondo.jpg';
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { useNavigate } from "react-router-dom";
-const Myswal = new withReactContent(Swal);
 
+const Myswal = new withReactContent(Swal);
 
 const CrearInforme = () => {
     const navigate = useNavigate();
@@ -21,6 +21,7 @@ const CrearInforme = () => {
 
     const [activos, setActivos] = useState([]);
     const [mensaje, setMensaje] = useState('');
+    const [cargando, setCargando] = useState(false); 
 
     useEffect(() => {
         ProductoServicioUser.allProductosByUsuario().then(response => {
@@ -34,28 +35,35 @@ const CrearInforme = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (cargando) return;
+
+        if (!datos.idActivo) {
+            Myswal.fire({
+                icon: 'warning',
+                text: 'Seleccion algun activo para crear el informe',
+                confirmButtonText: 'Revisar',
+                confirmButtonColor: '#ff0000'
+            });
+            return;
+        }
+
         try {
-            
-            if(!datos.idActivo){
-                Myswal.fire({
-                    icon : 'warning',
-                    text : 'Seleccion algun activo para crear el informe',
-                    confirmButtonText : 'Revisar',
-                    confirmButtonColor : '#ff0000'
-                })
-                return
-            }
+            setCargando(true); // 2. Bloqueamos el botón
 
             await InformeServicioUser.createInforme(datos);
 
-            Myswal.fire({
-                icon : 'success',
-                text : 'Informe creado con exito',
-            })
-            setDatos({ idActivo: '', motivo: '', descripcion: '', recomendaciones: '' }); // Limpiar
-            navigate('/user/mis-informes')
+            // 3. Usamos 'await' en la alerta para que no navegue antes de que el usuario la vea
+            await Myswal.fire({
+                icon: 'success',
+                text: 'Informe creado con éxito',
+            });
+
+            setDatos({ idActivo: '', motivo: '', descripcion: '', recomendaciones: '' });
+            navigate('/user/mis-informes');
         } catch (error) {
             setMensaje("Error al enviar el informe");
+            setCargando(false); // 4. Si falla, liberamos el botón para reintentar
         }
     };
 
@@ -64,11 +72,11 @@ const CrearInforme = () => {
             <div className="container-crear-informe">
                 <div className="content-informe">
                     <h2>Reporta El Fallo de tu Activo</h2>
-                    {mensaje && <p>{mensaje}</p>}
+                    {mensaje && <p className="error-mensaje">{mensaje}</p>}
                     <form onSubmit={handleSubmit}>
                         <div className="form-group">
                             <label>Selecciona tu Activo:</label>
-                            <select name="idActivo" value={datos.idActivo} onChange={handleChange}>
+                            <select name="idActivo" value={datos.idActivo} onChange={handleChange} disabled={cargando}>
                                 <option value="" disabled>-- SELECCION UN ACTIVO --</option>
                                 {activos.map(a => (
                                     <option key={a.id} value={a.id}>{a.nombre} - {a.cpu}</option>
@@ -78,20 +86,27 @@ const CrearInforme = () => {
 
                         <div className="form-group">
                             <label>Asunto:</label>
-                            <input type="text" name="motivo" value={datos.motivo} onChange={handleChange} required />
+                            <input type="text" name="motivo" value={datos.motivo} onChange={handleChange} required disabled={cargando} />
                         </div>
 
                         <div className="form-group">
                             <label>Descripción del Problema:</label>
-                            <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} required />
+                            <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} required disabled={cargando} />
                         </div>
 
                         <div className="form-group">
                             <label>Recomendaciones</label>
-                            <input type="text" name="recomendaciones" value={datos.recomendaciones} onChange={handleChange} required />
+                            <input type="text" name="recomendaciones" value={datos.recomendaciones} onChange={handleChange} required disabled={cargando} />
                         </div>
 
-                        <button type="submit">Enviar Reporte</button>
+                        {/* 5. Deshabilitamos el botón según el estado 'cargando' */}
+                        <button 
+                            type="submit" 
+                            disabled={cargando}
+                            style={cargando ? { opacity: 0.6, cursor: 'not-allowed' } : {}}
+                        >
+                            {cargando ? "Enviando..." : "Enviar Reporte"}
+                        </button>
                     </form>
                 </div>
                 <div className="content-img-informe">

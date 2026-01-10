@@ -132,6 +132,7 @@ const CrearActivoByUsuario = () => {
                                 required>
                                 <option value="" disabled>SELECCION EL TIPO DEL ACTIVO</option>
                                 <option value="CPU">CPU</option>
+                                <option value="LAPTOP">LAPTOP</option>
                                 <option value="PANTALLA">PANTALLA</option>
                                 <option value="TECLADO">TECLADO</option>
                                 <option value="MOUSE">MOUSE</option>
