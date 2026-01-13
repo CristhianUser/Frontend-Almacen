@@ -63,7 +63,7 @@
     flex: 0 0 75%;
 }
 
-.search-container{
+.search-container {
     outline: none;
 }
 
@@ -94,7 +94,7 @@
 .input-filter-estado span,
 .input-filter-activo span,
 .input-filter-area span,
-.input-filter-sede span{
+.input-filter-sede span {
     font-size: 10px;
     background-color: var(--tittle);
     color: var(--white);
@@ -143,21 +143,6 @@
     color: var(--black);
 }
 
-.activos-accion {
-    margin: 7px 0;
-    display: flex;
-    font-weight: 900;
-    align-items: center;
-    justify-content: space-around;
-}
-
-.activos-accion a {
-    color: var(--black);
-    text-decoration: none;
-    font-size: 14px;
-    transition: all ease .2s;
-    letter-spacing: 1px;
-}
 
 .filter-accion {
     width: 100%;
@@ -182,7 +167,7 @@
     border-bottom: 2px solid var(--tittle);
 }
 
-.btn-ctrl-activo{
+.btn-ctrl-activo {
     border: none;
     padding: 4px 2px;
 }
@@ -194,36 +179,41 @@
     box-shadow: 0 0 125px 3px var(--white);
 }
 
-.activos-accion a svg {
-    transition: stroke-width 0.3s ease, transform 0.2s ease;
-    display: block;
-    /* Evita espacios extra en la base */
+.activos-accion {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
 }
 
-.edit-btn:hover svg {
-    stroke-width: 2.5;
-    /* Aumenta el grosor */
+.btn-editar-activo,
+.btn-toggle-activo,
+.btn-historial-activo {
+    background-color: transparent;
+    border: none;
+    padding: 4px 6px;
+    transition: transform 1s ease;
+}
+
+.btn-editar-activo svg,
+.btn-toggle-activo svg,
+.btn-historial-activo svg {
+    transition: all .2s ease;
+}
+
+.btn-editar-activo:hover svg {
+    stroke-width: 2;
     transform: scale(1.1);
-    /* Opcional: un pequeño crecimiento */
     fill: #FFD700;
 }
 
-.btn-toggle-activo {
-    border: none;
-    background-color: transparent;
-    cursor: pointer;
-}
-
-.delete-btn:hover svg {
-    stroke-width: 2.5;
+.btn-toggle-activo:hover svg {
+    stroke-width: 2;
     transform: scale(1.1);
     fill: #ff0000;
-    cursor: pointer;
 }
 
-.history-btn:hover svg {
-    stroke-width: 2.5;
-    fill: #22c55e;
+.btn-historial-activo:hover svg {
+    stroke-width: 2;
     transform: scale(1.1);
-    cursor: pointer;
+    fill: #31dd21;
 }

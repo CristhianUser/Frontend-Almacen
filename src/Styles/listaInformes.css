@@ -6,14 +6,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    }
+}
 
 .titulo-informes {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 90%;
-    margin: 80px 0 30px 0; 
+    margin: 80px 0 30px 0;
 }
 
 .titulo-informes .titulo {
@@ -35,7 +35,7 @@
     border: 1px solid #ccc;
     border-radius: 8px;
     outline: none;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 /* Estilos de la Tabla */
@@ -45,7 +45,7 @@
     background-color: #ffffff;
     border-radius: 10px;
     overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
 .lista-informes thead {
@@ -62,28 +62,8 @@
 }
 
 .lista-informes tbody tr {
-    border-bottom: 1px solid #eee;
+    border-bottom: 2px solid #eee;
     transition: background 0.2s;
-}
-
-.lista-informes tbody .SOLUCIONADO{
-    background-color: #9ffeb5;
-}
-
-.lista-informes tbody .EN_PROCESO{
-    background-color: #f0ce68;
-}
-
-.lista-informes tbody .EN_ESPERA{
-    background-color: #79baff;
-}
-
-.lista-informes tbody .CANCELADO{
-    background-color: #f48181;
-}
-
-.lista-informes tbody tr:hover {
-    background-color: #f9f9f9;
 }
 
 .lista-informes tbody tr td {
@@ -94,18 +74,19 @@
     vertical-align: middle;
 }
 
-.lista-informes tbody tr td span{    
+.lista-informes tbody tr td span {
     font-weight: 600;
     color: #020;
 }
 
-.lista-informes tbody tr td small{
+.lista-informes tbody tr td small {
     font-weight: 500;
     color: var(--black);
     font-size: 13px;
 }
 
-.edit-btn, .delete-btn {
+.edit-btn,
+.show-btn {
     display: inline-block;
     padding: 6px 12px;
     margin-right: 8px;
@@ -126,12 +107,12 @@
     color: #fff;
 }
 
-.delete-btn {
+.show-btn {
     color: #17a2b8;
     border: 1px solid #17a2b8;
 }
 
-.delete-btn:hover {
+.show-btn:hover {
     background-color: #17a2b8;
     color: #fff;
 }
@@ -149,13 +130,48 @@
     z-index: 1000;
 }
 
+.modal-incidente {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-incidente-content {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    width: 500px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.modal-incidente-content h1{
+    flex: 1;
+    color: var(--tittle);
+    margin-bottom: 15px;
+    text-transform: uppercase;
+}
+
+.modal-incidente-content .modal-text p{
+    
+}
+
+
 .modal-content {
     background: white;
     padding: 30px;
     border-radius: 10px;
     width: 500px;
     max-width: 90%;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
 
 .modal-content h2 {
@@ -179,7 +195,7 @@
     color: #444;
 }
 
-.form-group-modal select, 
+.form-group-modal select,
 .form-group-modal textarea {
     padding: 10px;
     border: 1px solid #ddd;
@@ -219,12 +235,31 @@
 .badge {
     padding: 4px 8px;
     border-radius: 12px;
+    border: 1px solid var(--white);
     font-size: 11px;
     font-weight: bold;
     text-transform: uppercase;
 }
-.badge.RESUELTO { background: #d4edda; color: #155724; }
-.badge.PENDIENTE { background: #fff3cd; color: #856404; }
+
+.badge.SOLUCIONADO {
+    background-color: #22c55e;
+    color: var(--white);
+}
+
+.badge.EN_ESPERA {
+    background-color: #FFD700;
+    color: var(--white);
+}
+
+.badge.EN_PROCESO {
+    background-color: #007bff;
+    color: var(--white);
+}
+
+.badge.CANCELADO {
+    color: var(--white);
+    background-color: #FF0000;
+}
 
 .edit-btn:disabled {
     border-color: #ccc;

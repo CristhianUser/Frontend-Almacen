@@ -315,16 +315,17 @@ const ProductoList = () => {
                                             <p>Sede: <strong>{producto.sede}</strong></p>
                                             <p>Area: <strong>{producto.area}</strong></p>
                                             <p>Activo: <strong>{producto.nombre}</strong></p>
+                                            <p>Caracteristicas: <strong>{producto.descripcion}</strong></p>
                                             <p>Modelo: <strong>{producto.cpu}</strong></p>
                                             <p>Edad Equipo: <strong>{producto.edad} años</strong></p>
                                             <p>Fecha Registro : <strong>{new Date(producto.fechaRegistro).toLocaleString()}</strong> </p>
                                         </div>
                                         <div className="activos-accion">
-                                            <Link className="edit-btn" to={`/admin/activo/editar/${producto.id}`}><Pencil fill="#fadd39ff" size={24} color="#000" /></Link>
+                                            <Link className="btn-editar-activo" to={`/admin/activo/editar/${producto.id}`}><Pencil fill="#ffec83" size={24} color="#000" /></Link>
                                             <button className="btn-toggle-activo" onClick={() => actualizarActivo(producto)}>
                                                 {producto.activo ? <Archive fill="#ff7878ff" size={24} color="#000" /> : <BadgeCheck fill="#8db3f1ff" size={24} color="#000" />}
                                             </button>
-                                            <Link className="history-btn"><BookOpenText fill="#69d591ff" size={24} color="#000" /></Link>
+                                            <Link className="btn-historial-activo"><BookOpenText fill="#69d591ff" size={24} color="#000" /></Link>
                                         </div>
                                     </div>
                                 ))

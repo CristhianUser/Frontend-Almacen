@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react"; // Quitamos 'use'
+import React, { useEffect, useState, useCallback } from "react";
 import { Smile, Meh, Frown, ChevronLeft, ChevronRight, Archive, Pencil } from 'lucide-react';
 import ProductoServicioUser from "../../Servicios/usuario/productos";
 import './../../Styles/listProductos.css';
@@ -14,17 +14,15 @@ const ListaActivoByUsuario = () => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const API_URL = "http://localhost:8080";
 
-    // 1. FILTRADO: Definimos los operativos primero
-    // Es mejor filtrar aquí para que el carrusel se base en esta lista
     const activosOperativos = activos.filter(p => p.activo === true);
 
     const renderEstadoEmoji = (estado) => {
-        const props = { size: 100, color: "#000", strokeWidth: 2 };
+        const props = { size: 80, strokeWidth: 1.5 };
         switch (estado) {
-            case 'EXCELENTE': return <Smile {...props} fill="#FFD700" />;
-            case 'REGULAR': return <Meh {...props} fill="#3b82f6" />;
-            case 'CRITICO': return <Frown {...props} fill="#ff0000" />;
-            default: return <Meh {...props} fill="#ccc" />;
+            case 'EXCELENTE': return <Smile {...props} color="#FFD700" />;
+            case 'REGULAR': return <Meh {...props} color="#3b82f6" />;
+            case 'CRITICO': return <Frown {...props} color="#ff4d4d" />;
+            default: return <Meh {...props} color="#ccc" />;
         }
     };
 
@@ -42,17 +40,17 @@ const ListaActivoByUsuario = () => {
 
     useEffect(() => {
         cargarDatos(true);
-        const interval = setInterval(() => cargarDatos(false), 5000);
+        const interval = setInterval(() => cargarDatos(false), 10000); // Aumentado a 10s para no interrumpir lectura
         return () => clearInterval(interval);
     }, [cargarDatos]);
 
-    // 3. LÓGICA DEL CARRUSEL (Ahora usa activosOperativos.length)
+    // Lógica Circular Infinita
     const nextSlide = () => {
-        setCurrentIndex((prev) => (prev === activosOperativos.length - 1 ? 0 : prev + 1));
+        setCurrentIndex((prev) => (prev + 1) % activosOperativos.length);
     };
 
     const prevSlide = () => {
-        setCurrentIndex((prev) => (prev === 0 ? activosOperativos.length - 1 : prev - 1));
+        setCurrentIndex((prev) => (prev - 1 + activosOperativos.length) % activosOperativos.length);
     };
 
     const handleCambioEstado = async (id, estadoSeleccionado) => {
@@ -64,90 +62,114 @@ const ListaActivoByUsuario = () => {
 
     const archivarActivo = (producto) => {
         Myswal.fire({
+            title: '¿Archivar activo?',
+            text: `Se ocultará de tu lista principal: ${producto.nombre}`,
             icon: 'warning',
-            title: '¿Estás seguro?',
-            text: `Se archivará: ${producto.nombre}`,
             showCancelButton: true,
-            confirmButtonText: 'Sí, desactivar',
+            confirmButtonColor: '#ff4d4d',
+            confirmButtonText: 'Sí, archivar',
+            cancelButtonText: 'Cancelar'
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
                     await ProductoServicioUser.archivarActivo(producto.id);
-                    // Actualizamos el estado local para que el filtro lo detecte
                     setActivos(prev => prev.map(a => a.id === producto.id ? {...a, activo: false} : a));
-                    
-                    // Si el índice queda huérfano, volvemos al inicio
                     if (currentIndex >= activosOperativos.length - 1) setCurrentIndex(0);
-
-                    Myswal.fire({ icon: 'success', title: 'Archivado', timer: 1500, showConfirmButton: false });
+                    Myswal.fire({ icon: 'success', title: 'Archivado correctamente', timer: 1500, showConfirmButton: false });
                 } catch (error) {
-                    Myswal.fire({ icon: 'error', title: 'Error al archivar' });
+                    Myswal.fire({ icon: 'error', title: 'Error al procesar' });
                 }
             }
         });
     };
 
     return (
-        <div className="container-productos-user">
-            <div className="container-activos">
-                <h2>Lista de tus Activos</h2>
+        <div className="main-wrapper-user">
+            <header className="header-section">
+                <h2>Mis Activos TI <span>({activosOperativos.length})</span></h2>
+            </header>
 
-                {isLoading ? (
-                    <div className="loading">Cargando...</div>
-                ) : (
-                    <div className="slider-container">
-                        {/* IMPORTANTE: Usamos activosOperativos aquí */}
-                        {activosOperativos.length > 0 ? (
-                            <>
-                                <button className="nav-btn prev" onClick={prevSlide}><ChevronLeft size={40} /></button>
-                                <div className="lista-activos">
-                                    {activosOperativos.map((activo, index) => (
-                                        <div
-                                            key={activo.id}
-                                            className={`item-activo ${index === currentIndex ? 'active' : 'inactive'}`}
-                                        >
-                                            <div className="col-activo-info">
-                                                <div className="header-info">
-                                                    <div className="col-emoji">{renderEstadoEmoji(activo.estado)}</div>
-                                                    <div className="selector-estado">
-                                                        <p>Estado:</p>
-                                                        <div className="estado-buttons">
+            {isLoading ? (
+                <div className="loading-state">
+                    <div className="spinner"></div>
+                    <p>Sincronizando activos...</p>
+                </div>
+            ) : (
+                <div className="carousel-master">
+                    {activosOperativos.length > 0 ? (
+                        <>
+                            <button className="nav-arrow left" onClick={prevSlide}><ChevronLeft size={30} /></button>
+                            
+                            <div className="viewport-slider">
+                                <div 
+                                    className="slider-track" 
+                                    style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+                                >
+                                    {activosOperativos.map((activo) => (
+                                        <div key={activo.id} className="slide-card">
+                                            <div className="card-content">
+                                                <div className="info-side">
+                                                    <div className="badge-id"># {activo.id}</div>
+                                                    <div className="emoji-display">
+                                                        {renderEstadoEmoji(activo.estado)}
+                                                        <span className={`status-label ${activo.estado.toLowerCase()}`}>
+                                                            {activo.estado}
+                                                        </span>
+                                                    </div>
+                                                    
+                                                    <div className="details">
+                                                        <h3>{activo.nombre}</h3>
+                                                        <p className="model-tag">{activo.cpu}</p>
+                                                        <p className="desc-text">{activo.descripcion}</p>
+                                                    </div>
+
+                                                    <div className="action-row">
+                                                        <div className="status-picker">
                                                             {['EXCELENTE', 'REGULAR', 'CRITICO'].map((est) => (
                                                                 <button
                                                                     key={est}
                                                                     onClick={() => handleCambioEstado(activo.id, est)}
-                                                                    className={`btn-status ${est.toLowerCase()} ${activo.estado === est ? 'active' : ''}`}
+                                                                    className={`dot-btn ${est.toLowerCase()} ${activo.estado === est ? 'active' : ''}`}
+                                                                    title={est}
                                                                 />
                                                             ))}
                                                         </div>
-                                                    </div>
-                                                    <div className="textos">
-                                                        <h4>{activo.nombre}</h4>
-                                                        <p><strong>ID:</strong> {activo.id}</p>
-                                                        <p><strong>Tipo:</strong>{activo.nombre}</p>
-                                                        <p><strong>Modelo:</strong>{activo.cpu}</p>
-                                                        <p><strong>Descripcion:</strong> {activo.descripcion}</p>
+                                                        <div className="ops-btns">
+                                                            <Link to={`/editar-activo/${activo.id}`} className="mini-btn edit"><Pencil size={18} /></Link>
+                                                            <button onClick={() => archivarActivo(activo)} className="mini-btn archive"><Archive size={18} /></button>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                <div className="col-accion">
-                                                    <Link to={`/editar-activo/${activo.id}`} className="btn-edit"><Pencil size={20} /></Link>
-                                                    <button onClick={() => archivarActivo(activo)} className="btn-archive"><Archive size={20} /></button>
+
+                                                <div className="image-side">
+                                                    <div className="img-container">
+                                                        <img src={activo.foto ? `${API_URL}${activo.foto}` : "/img/placeholder.png"} alt={activo.nombre} />
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className="col-activo-img">
-                                                <img src={activo.foto ? `${API_URL}${activo.foto}` : "/img/placeholder.png"} alt={activo.nombre} />
                                             </div>
                                         </div>
                                     ))}
                                 </div>
-                                <button className="nav-btn next" onClick={nextSlide}><ChevronRight size={40} /></button>
-                            </>
-                        ) : (
-                            <div className="no-data">No tienes activos operativos.</div>
-                        )}
-                    </div>
-                )}
-            </div>
+                            </div>
+
+                            <button className="nav-arrow right" onClick={nextSlide}><ChevronRight size={30} /></button>
+                            
+                            {/* Indicadores de puntos (Dots) */}
+                            <div className="dots-navigation">
+                                {activosOperativos.map((_, i) => (
+                                    <span 
+                                        key={i} 
+                                        className={`dot ${i === currentIndex ? 'active' : ''}`}
+                                        onClick={() => setCurrentIndex(i)}
+                                    />
+                                ))}
+                            </div>
+                        </>
+                    ) : (
+                        <div className="empty-state">No tienes activos registrados o están archivados.</div>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

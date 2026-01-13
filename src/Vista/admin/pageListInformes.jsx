@@ -6,16 +6,17 @@ import Swal from "sweetalert2";
 const InformeList = () => {
     const [informes, setInformes] = useState([]);
     const [busqueda, setBusqueda] = useState("");
-    
+
     // ESTADOS PARA EL MODAL
     const [showModal, setShowModal] = useState(false);
     const [enviando, setEnviando] = useState(false);
     const [informeSeleccionado, setInformeSeleccionado] = useState(null);
-    const [respuestaData, setRespuestaData] = useState({ 
-        observacion: '', 
-        estado: 'SOLUCIONADO' 
+    const [respuestaData, setRespuestaData] = useState({
+        observacion: '',
+        estado: 'SOLUCIONADO'
     });
-    const[showInforme, setShowInforme] = useState(false);
+    const [showInforme, setShowInforme] = useState(false);
+    const [showInformeSeleccionado, setShowInformeSeleccionado] = useState(null);
 
     const cargarInformes = () => {
         InformeServicio.allInforme()
@@ -30,7 +31,6 @@ const InformeList = () => {
         cargarInformes();
     }, []);
 
-    // Funciones del Modal
     const abrirModal = (informe) => {
         setInformeSeleccionado(informe);
         setShowModal(true);
@@ -42,19 +42,36 @@ const InformeList = () => {
         setRespuestaData({ observacion: '', estado: 'SOLUCIONADO' });
     };
 
+    const showIncidente = (informe) => {
+        setShowInformeSeleccionado(informe);
+        setShowInforme(true);
+    }
+
     const handleSubmitRespuesta = async (e) => {
         e.preventDefault();
         setEnviando(true);
         try {
             await InformeServicio.respuestaInforme(
-                informeSeleccionado.id, 
-                respuestaData.estado, 
+                informeSeleccionado.id,
+                respuestaData.estado,
                 respuestaData.observacion
             );
-            
+
+            setInformes(prevInformes =>
+                prevInformes.map(inf =>
+                    inf.id === informeSeleccionado.id
+                        ? {
+                            ...inf,
+                            estadoInforme: respuestaData.estado,
+                            solucion: respuestaData.observacion,
+                            fechaSolucion: new Date().toISOString()
+                        }
+                        : inf
+                )
+            );
+
             Swal.fire("¡Éxito!", "Informe actualizado correctamente", "success");
             cerrarModal();
-            cargarInformes(); // Recargar lista tras responder
         } catch (error) {
             console.log(error);
             Swal.fire("Error", "No se pudo enviar la respuesta", "error");
@@ -71,7 +88,7 @@ const InformeList = () => {
     return (
         <div className="container-informes">
             <div className="titulo-informes">
-                <h1 className="titulo">Lista de Informes</h1>
+                <h1 className="titulo">Control de Incidencias</h1>
             </div>
 
             <div className="search-usuario">
@@ -112,14 +129,18 @@ const InformeList = () => {
                                 <td>{informe.motivo}</td>
                                 <td>{new Date(informe.fechaInforme).toLocaleString()}</td>
                                 <td>
-                                    <button 
-                                        className="edit-btn" 
+                                    <button
+                                        className="edit-btn"
                                         onClick={() => abrirModal(informe)}
                                         disabled={informe.estadoInforme === 'SOLUCIONADO'}
                                     >
                                         Respuesta
                                     </button>
-                                    <button className="delete-btn">Ver Solución</button>
+                                    <button className="show-btn"
+                                        onClick={() => showIncidente(informe)}
+                                    >
+                                        Ver Solución
+                                    </button>
                                 </td>
                             </tr>
                         ))
@@ -139,9 +160,9 @@ const InformeList = () => {
                         <form onSubmit={handleSubmitRespuesta}>
                             <div className="form-group-modal">
                                 <label>Cambiar Estado:</label>
-                                <select 
-                                    value={respuestaData.estado} 
-                                    onChange={(e) => setRespuestaData({...respuestaData, estado: e.target.value})}
+                                <select
+                                    value={respuestaData.estado}
+                                    onChange={(e) => setRespuestaData({ ...respuestaData, estado: e.target.value })}
                                 >
                                     <option value="SOLUCIONADO">SOLUCIONADO</option>
                                     <option value="EN_PROCESO">EN PROCESO</option>
@@ -150,11 +171,11 @@ const InformeList = () => {
                             </div>
                             <div className="form-group-modal">
                                 <label>Observación / Respuesta Técnica:</label>
-                                <textarea 
+                                <textarea
                                     required
                                     rows="5"
                                     value={respuestaData.observacion}
-                                    onChange={(e) => setRespuestaData({...respuestaData, observacion: e.target.value})}
+                                    onChange={(e) => setRespuestaData({ ...respuestaData, observacion: e.target.value })}
                                     placeholder="Escribe la solución aquí..."
                                 ></textarea>
                             </div>
@@ -165,6 +186,22 @@ const InformeList = () => {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {showInforme && (
+                <div className="modal-incidente" onClick={() => setShowInforme(false)}>
+                    <div className="modal-incidente-content">
+                        <h1>Informe Completo #{showInformeSeleccionado.id}</h1>
+                        <div className="modal-text">
+                            <p>Usuario: <strong>{showInformeSeleccionado.personaEntity?.usua_crea}</strong></p>
+                            <p>Activo: <strong>{showInformeSeleccionado.productoEntity?.nombre} {showInformeSeleccionado.productoEntity?.cpu}</strong></p>
+                            <p>Descripcion: <strong>{showInformeSeleccionado.motivo}</strong></p>
+                            <p>Fecha Incidente: <strong>{new Date(showInformeSeleccionado.fechaInforme).toLocaleString()}</strong></p>
+                            <p>Fecha Solucion: <strong>{new Date(showInformeSeleccionado.fechaSolucion).toLocaleString()}</strong></p>
+                            <p>Solucion: <strong>{showInformeSeleccionado.solucion}</strong></p>
+                        </div>
                     </div>
                 </div>
             )}
