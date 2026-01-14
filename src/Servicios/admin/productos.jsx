@@ -25,6 +25,10 @@ class productoServicio {
         return http.patch(`api/admin/v1/producto/eliminar/${id}`)
     }
 
+    historialProducto(id){
+        return http.get(`api/admin/v1/historial-producto/${id}`)
+    }
+
 }
 
 export default new productoServicio();

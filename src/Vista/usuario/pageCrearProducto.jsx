@@ -74,9 +74,7 @@ const CrearActivoByUsuario = () => {
             MySwal.fire({
                 icon: 'success',
                 title: 'Activo Creado',
-                text: 'Tu activo se creo correctamente, redirigiendo a tu lista de activos',
-                confirmButtonColor: '#2dfc45ff',
-                confirmButtonText: 'SKERE'
+                text: response.data,
             })
 
             setProducto({ estado: '', nombre: '', cpu: '', descripcion: '' });

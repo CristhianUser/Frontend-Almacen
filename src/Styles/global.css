@@ -14,9 +14,10 @@
 :root {
     --success: #22c55e;
     --warn: #f59e0b;
-    --danger: #ef4444;
+    --danger: #ff4d4d;
     --white: #fff;
     --black: #000;
+    --primary: #3b82f6;
     --hover: #f8f8f8;
     --gris: #ddd;
     --tittle: #210c8dee;

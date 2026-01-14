@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import InformeServicio from "../../Servicios/admin/informe";
 import './../../Styles/listaInformes.css';
 import Swal from "sweetalert2";
@@ -6,8 +6,6 @@ import Swal from "sweetalert2";
 const InformeList = () => {
     const [informes, setInformes] = useState([]);
     const [busqueda, setBusqueda] = useState("");
-
-    // ESTADOS PARA EL MODAL
     const [showModal, setShowModal] = useState(false);
     const [enviando, setEnviando] = useState(false);
     const [informeSeleccionado, setInformeSeleccionado] = useState(null);
@@ -18,18 +16,27 @@ const InformeList = () => {
     const [showInforme, setShowInforme] = useState(false);
     const [showInformeSeleccionado, setShowInformeSeleccionado] = useState(null);
 
-    const cargarInformes = () => {
-        InformeServicio.allInforme()
-            .then(response => {
-                const data = response.data;
-                setInformes(Array.isArray(data) ? data : (data?.content || []));
-            })
-            .catch(error => console.error("Error al cargar informes:", error));
-    };
+    const cargarInformes = useCallback(async () => {
+        try {
+            const response = await InformeServicio.allInforme();
+            const data = response.data;
+            setInformes(Array.isArray(data) ? data : (data?.content || []));
+        } catch (error) {
+            console.error("Error al cargar informes:", error);
+        }
+    }, []);
 
     useEffect(() => {
         cargarInformes();
-    }, []);
+
+        const intervalo = setInterval(() => {
+            if (!showModal && !showInforme) {
+                cargarInformes();
+            }
+        }, 10000);
+
+        return () => clearInterval(intervalo);
+    }, [cargarInformes, showModal, showInforme]);
 
     const abrirModal = (informe) => {
         setInformeSeleccionado(informe);
@@ -57,18 +64,7 @@ const InformeList = () => {
                 respuestaData.observacion
             );
 
-            setInformes(prevInformes =>
-                prevInformes.map(inf =>
-                    inf.id === informeSeleccionado.id
-                        ? {
-                            ...inf,
-                            estadoInforme: respuestaData.estado,
-                            solucion: respuestaData.observacion,
-                            fechaSolucion: new Date().toISOString()
-                        }
-                        : inf
-                )
-            );
+            await cargarInformes();
 
             Swal.fire("¡Éxito!", "Informe actualizado correctamente", "success");
             cerrarModal();
@@ -152,7 +148,6 @@ const InformeList = () => {
                 </tbody>
             </table>
 
-            {/* MODAL DE RESPUESTA */}
             {showModal && (
                 <div className="modal-overlay">
                     <div className="modal-content">
@@ -193,14 +188,35 @@ const InformeList = () => {
             {showInforme && (
                 <div className="modal-incidente" onClick={() => setShowInforme(false)}>
                     <div className="modal-incidente-content">
-                        <h1>Informe Completo #{showInformeSeleccionado.id}</h1>
+                        <h1>Informe {showInformeSeleccionado.id}</h1>
                         <div className="modal-text">
-                            <p>Usuario: <strong>{showInformeSeleccionado.personaEntity?.usua_crea}</strong></p>
-                            <p>Activo: <strong>{showInformeSeleccionado.productoEntity?.nombre} {showInformeSeleccionado.productoEntity?.cpu}</strong></p>
-                            <p>Descripcion: <strong>{showInformeSeleccionado.motivo}</strong></p>
-                            <p>Fecha Incidente: <strong>{new Date(showInformeSeleccionado.fechaInforme).toLocaleString()}</strong></p>
-                            <p>Fecha Solucion: <strong>{new Date(showInformeSeleccionado.fechaSolucion).toLocaleString()}</strong></p>
-                            <p>Solucion: <strong>{showInformeSeleccionado.solucion}</strong></p>
+                            <div className="text-info">
+                                <p>Usuario</p>
+                                <strong>{showInformeSeleccionado.personaEntity?.usua_crea}</strong>
+                            </div>
+                            <div className="text-info">
+                                <p>Activo</p>
+                                <strong>{showInformeSeleccionado.productoEntity?.nombre} {showInformeSeleccionado.productoEntity?.cpu}</strong>
+                            </div>
+                            <div className="text-info">
+                                <p>Descripcion</p>
+                                <strong>{showInformeSeleccionado.motivo}</strong>
+                            </div>
+                            <div className="text-info">
+                                <p>Fecha Incidente</p>
+                                <strong>{new Date(showInformeSeleccionado.fechaInforme).toLocaleString()}</strong>
+                            </div>
+                            <div className="text-info">
+                                <p>Fecha Respuesta</p>
+                                <strong>{showInformeSeleccionado.fechaSolucion
+                                    ? new Date(showInformeSeleccionado.fechaSolucion).toLocaleString()
+                                    : "Pendiente"}
+                                </strong>
+                            </div>
+                            <div className="text-info">
+                                <p>Solucion</p>
+                                <strong>{showInformeSeleccionado.solucion}</strong>
+                            </div>
                         </div>
                     </div>
                 </div>

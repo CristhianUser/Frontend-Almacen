@@ -205,7 +205,7 @@ const ProductoList = () => {
         <div className="container-activos-admin">
             <div className="content-activos">
                 <div className="titulo-content">
-                    <h1 className="titulo">Lista de Activos</h1>
+                    <h1 className="titulo">Lista de Activos <span>({productos.length})</span></h1>
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                         <button onClick={exportarExcel} className="edit-btn" style={{ background: '#1d6f42', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '5px' }} title="Exportar Excel">
                             <FileSpreadsheet size={24} color="#fff" />
@@ -239,13 +239,12 @@ const ProductoList = () => {
                                     <div className="input-filter-usuario" key={usuario.id}>
                                         <input type="radio" name="filtroUsuario" checked={filtroUsuario === nombreCompleto} onChange={() => setFiltroUsuario(nombreCompleto)} />
                                         <label onClick={() => setFiltroUsuario(nombreCompleto)}>{nombreCompleto}</label>
-                                        <span className="user-counter">{conteosUsuarios[nombreCompleto] || 0}</span>
+                                        <strong className="usuario-contador">({conteosUsuarios[nombreCompleto] || 0})</strong>
                                     </div>
                                 );
                             })}
                         </div>
                         
-                        {/* El resto de tus filtros permanecen idénticos */}
                         <div className="filter-estados">
                             <span>Estado del Equipo</span>
                             {['EXCELENTE', 'REGULAR', 'CRITICO'].map(est => (
@@ -262,7 +261,7 @@ const ProductoList = () => {
                                 <div className="input-filter-activo" key={tipo}>
                                     <input type="radio" name="filtroTipo" checked={filtroTipo === tipo} onChange={(e) => setFiltroTipo(e.target.value)} value={tipo} />
                                     <label onClick={() => setFiltroTipo(tipo)}>{tipo}</label>
-                                    <span className="contador">{stats[tipo] || 0}</span>
+                                    <strong className="activo-contador">({stats[tipo] || 0})</strong>
                                 </div>
                             ))}
                         </div>
@@ -273,7 +272,7 @@ const ProductoList = () => {
                                 <div className="input-filter-area" key={area}>
                                     <input type="radio" name="filtroArea" checked={filtroArea === area} onChange={(e) => setFiltroArea(e.target.value)} value={area} />
                                     <label onClick={() => setFiltroArea(area)}>{area}</label>
-                                    <span>{conteosAreas[area] || 0}</span>
+                                    <strong className="area-contador">({conteosAreas[area] || 0})</strong>
                                 </div>
                             ))}
                         </div>
@@ -284,14 +283,14 @@ const ProductoList = () => {
                                 <div className="input-filter-sede" key={local}>
                                     <input type="radio" name="filtroSede" checked={filtroSede === local} onChange={(e) => setFiltroSede(e.target.value)} value={local} />
                                     <label onClick={() => setFiltroSede(local)}>{local}</label>
-                                    <span>{conteosSedes[local] || 0}</span>
+                                    <strong className="sede-contador">({conteosSedes[local] || 0})</strong>
                                 </div>
                             ))}
                         </div>
 
                         <div className="filter-estado-activo">
                             <span>Estado Activo</span>
-                            <button className="btn-ctrl-activo" type="button" onClick={() => setVerInactivos(!verInactivos)} style={{ backgroundColor: verInactivos ? '#fadd39' : '#69d591', color: '#000', fontWeight: 'bold' }}>
+                            <button className="btn-ctrl-activo" type="button" onClick={() => setVerInactivos(!verInactivos)} style={{ backgroundColor: verInactivos ? '#22c55e' : '#ff4d4d', fontWeight: 'bold' }}>
                                 {verInactivos ? "Ver Activos" : "Ver Archivados"}
                             </button>
                         </div>
@@ -325,7 +324,7 @@ const ProductoList = () => {
                                             <button className="btn-toggle-activo" onClick={() => actualizarActivo(producto)}>
                                                 {producto.activo ? <Archive fill="#ff7878ff" size={24} color="#000" /> : <BadgeCheck fill="#8db3f1ff" size={24} color="#000" />}
                                             </button>
-                                            <Link className="btn-historial-activo"><BookOpenText fill="#69d591ff" size={24} color="#000" /></Link>
+                                            <Link className="btn-historial-activo" to={`/admin/historial-activo/${producto.id}`}><BookOpenText fill="#69d591ff" size={24} color="#000" /></Link>
                                         </div>
                                     </div>
                                 ))

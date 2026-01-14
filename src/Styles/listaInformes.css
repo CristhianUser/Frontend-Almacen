@@ -149,21 +149,36 @@
     border-radius: 10px;
     width: 500px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-    display: flex;
-    flex-wrap: wrap;
 }
 
 .modal-incidente-content h1{
-    flex: 1;
-    color: var(--tittle);
+    color: var(--primary);
+    text-transform: uppercase;
     margin-bottom: 15px;
+}
+
+.modal-incidente-content .modal-text{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal-text .text-info{
+    display: grid;
+    gap: 7px;
+}
+
+.text-info p{
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 700;
     text-transform: uppercase;
 }
 
-.modal-incidente-content .modal-text p{
-    
+.text-info strong{
+    font-size: 13px;
+    font-weight: 500;
 }
-
 
 .modal-content {
     background: white;
