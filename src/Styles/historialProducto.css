@@ -1,0 +1,73 @@
+.container-historial{
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.content-historial{
+    width: 1000px;
+    padding: 15px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.content-historial h1{
+    flex: 0 0 100%;
+    font-size: 36px;
+    text-transform: uppercase;
+    letter-spacing: 1px solid;
+}
+
+.content-historial .eventos{
+    flex: 0 0 100%;
+    display: grid;
+    gap: 15px;
+}
+
+.evento-card{
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;    
+    padding: 10px 15px;
+    border-bottom: 1px solid #e1e1e1;
+}
+
+.evento-header,
+.evento-body{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tipo-CREACION{
+    background-color: var(--success);
+    padding: 10px 8px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 700;
+}
+
+.tipo-INCIDENTE{
+    background-color: var(--danger);
+    padding: 10px 8px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 700;
+}   
+
+.evento-header .fecha-evento{
+    display: grid;
+    align-items: center;
+    justify-content: center;
+}
+
+.fecha-evento small{
+    color: #c4c4c4;
+    font-weight: 500;
+}

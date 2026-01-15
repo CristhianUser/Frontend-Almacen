@@ -48,7 +48,6 @@ form .form-input{
 .form-input select,
 .form-input textarea{
     padding: 7px 5px;
-    text-transform: uppercase;
     border: none;
     border-bottom: 2px solid transparent;
     outline: none;
