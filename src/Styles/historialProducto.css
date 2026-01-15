@@ -1,12 +1,12 @@
-.container-historial{
+.container-historial {
     width: 100vw;
-    height: 100vh;
+    height: auto;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.content-historial{
+.content-historial {
     width: 1000px;
     padding: 15px 20px;
     display: flex;
@@ -14,60 +14,95 @@
     gap: 15px;
 }
 
-.content-historial h1{
+.content-historial h1 {
     flex: 0 0 100%;
     font-size: 36px;
     text-transform: uppercase;
     letter-spacing: 1px solid;
 }
 
-.content-historial .eventos{
+.content-historial .eventos {
     flex: 0 0 100%;
     display: grid;
     gap: 15px;
 }
 
-.evento-card{
+.evento-card {
     display: flex;
     flex-wrap: wrap;
     flex-direction: column;
     align-items: center;
-    gap: 20px;    
-    padding: 10px 15px;
+    gap: 20px;
+    padding: 20px 15px;
     border-bottom: 1px solid #e1e1e1;
+    box-shadow: 0 0 15px 1px #e1e1e1;
+    border-radius: 20px;
 }
 
 .evento-header,
-.evento-body{
+.evento-body {
     width: 100%;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
 }
 
-.tipo-CREACION{
-    background-color: var(--success);
-    padding: 10px 8px;
-    border-radius: 10px;
-    color: white;
-    font-weight: 700;
+.evento-body .detalle {
+    flex: 0 0 40%;
 }
 
-.tipo-INCIDENTE{
-    background-color: var(--danger);
-    padding: 10px 8px;
-    border-radius: 10px;
-    color: white;
-    font-weight: 700;
-}   
+.evento-body .responsable {
+    flex: 0 0 50%;
+}
 
-.evento-header .fecha-evento{
+.tipo-CREACION {
+    background-color: var(--success);
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    display: inline-block;
+    color: white;
+}
+
+.tipo-INCIDENTE {
+    background-color: var(--danger);
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    display: inline-block;
+    color: white;
+}
+
+.tipo-ACTUALIZACION {
+    background-color: var(--primary);
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    display: inline-block;
+    color: white;
+}
+
+.tipo-ESTADO_LOGICO {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    display: inline-block;
+    color: white;
+    background-color: var(--warn);
+}
+
+.evento-header .fecha-evento {
     display: grid;
     align-items: center;
     justify-content: center;
 }
 
-.fecha-evento small{
+.fecha-evento small {
     color: #c4c4c4;
     font-weight: 500;
 }

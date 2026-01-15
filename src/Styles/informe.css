@@ -61,7 +61,7 @@ form .form-group{
 .form-group textarea{
     padding: 10px 15px;
     outline: none;
-    text-transform: uppercase;
+    text-transform: capitalize;
     color: var(--black);
     font-weight: 700;
     border: 1px solid #e1e1e1;

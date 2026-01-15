@@ -33,7 +33,13 @@ const HistorialProducto = () => {
                                     <span className={`tipo-${evento.tipoEvento}`}>{evento.tipoEvento}</span>
                                     <div className="fecha-evento">
                                         {new Date(evento.fecha).toLocaleDateString()}
-                                        <small>{new Date(evento.fecha).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+                                        <small>{new Date(evento.fecha).toLocaleString('es-ES', {
+                                            weekday: 'long', // "martes"
+                                            day: '2-digit',   // "15"
+                                            month: '2-digit', // "01"
+                                            hour: '2-digit',  // "17"
+                                            minute: '2-digit' // "05"
+                                        })}</small>
                                     </div>
                                 </div>
                                 <div className="evento-body">

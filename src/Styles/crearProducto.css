@@ -59,6 +59,7 @@ form .form-group-activo {
     background-color: transparent;
     border-bottom: 1px solid transparent;
     transition: border-bottom 1s ease;
+    text-transform: capitalize;
 }
 
 .form-group-activo input:valid,

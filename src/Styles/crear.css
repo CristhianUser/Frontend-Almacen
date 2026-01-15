@@ -53,6 +53,7 @@ form .form-input{
     outline: none;
     font-weight: 500;
     transition: all .5s ease;
+    text-transform: capitalize;
 }
 
 .form-input input:valid,

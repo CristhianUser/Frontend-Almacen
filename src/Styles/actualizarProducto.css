@@ -90,6 +90,7 @@
     color: var(--black);
     font-weight: 700;
     font-size: 13px;
+    text-transform: capitalize;
 }
 
 .preview-container p {
