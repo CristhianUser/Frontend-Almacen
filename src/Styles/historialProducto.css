@@ -50,6 +50,8 @@
 
 .evento-body .detalle {
     flex: 0 0 40%;
+    text-align: justify;
+    font-size: 13px;
 }
 
 .evento-body .responsable {

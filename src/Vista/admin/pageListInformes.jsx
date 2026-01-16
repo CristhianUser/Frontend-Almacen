@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import InformeServicio from "../../Servicios/admin/informe";
 import './../../Styles/listaInformes.css';
 import Swal from "sweetalert2";
+import { useInventorySocket } from "../hooks/socketInventario"; // Hook personalizado
 
 const InformeList = () => {
     const [informes, setInformes] = useState([]);
@@ -26,17 +27,13 @@ const InformeList = () => {
         }
     }, []);
 
+    // --- REEMPLAZO DE INTERVALO POR WEBSOCKET ---
+    // Cada vez que el servidor emita un mensaje, refrescamos la tabla automáticamente.
+    useInventorySocket(cargarInformes);
+
     useEffect(() => {
         cargarInformes();
-
-        const intervalo = setInterval(() => {
-            if (!showModal && !showInforme) {
-                cargarInformes();
-            }
-        }, 10000);
-
-        return () => clearInterval(intervalo);
-    }, [cargarInformes, showModal, showInforme]);
+    }, [cargarInformes]);
 
     const abrirModal = (informe) => {
         setInformeSeleccionado(informe);
@@ -63,9 +60,7 @@ const InformeList = () => {
                 respuestaData.estado,
                 respuestaData.observacion
             );
-
             await cargarInformes();
-
             Swal.fire("¡Éxito!", "Informe actualizado correctamente", "success");
             cerrarModal();
         } catch (error) {
@@ -86,7 +81,7 @@ const InformeList = () => {
             <div className="titulo-informes">
                 <h1 className="titulo">Control de Incidencias</h1>
             </div>
-
+            {/* ... El resto del JSX se mantiene igual ... */}
             <div className="search-usuario">
                 <input
                     type="text"
@@ -148,6 +143,7 @@ const InformeList = () => {
                 </tbody>
             </table>
 
+            {/* Modales se mantienen igual */}
             {showModal && (
                 <div className="modal-overlay">
                     <div className="modal-content">
@@ -188,7 +184,10 @@ const InformeList = () => {
             {showInforme && (
                 <div className="modal-incidente" onClick={() => setShowInforme(false)}>
                     <div className="modal-incidente-content">
-                        <h1>Informe {showInformeSeleccionado.id}</h1>
+                        <div className={`modal-header show-${showInformeSeleccionado.estadoInforme}`}>
+                            <span>{showInformeSeleccionado.estadoInforme}</span>
+                            <span># {showInformeSeleccionado.id}</span>
+                        </div>
                         <div className="modal-text">
                             <div className="text-info">
                                 <p>Usuario</p>

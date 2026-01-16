@@ -145,22 +145,56 @@
 
 .modal-incidente-content {
     background: white;
-    padding: 30px;
     border-radius: 10px;
-    width: 500px;
+    width: 700px;
+    border-radius: 10px;
+    overflow: hidden;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
 
-.modal-incidente-content h1{
-    color: var(--primary);
+.modal-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-header span{
+    margin: 0 !important;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.modal-incidente-content span{
+    color: var(--white);
     text-transform: uppercase;
     margin-bottom: 15px;
 }
 
+.show-EN_ESPERA{
+    background-color: #FFD700;
+    padding: 10px 15px;
+}
+
+.show-EN_PROCESO{
+    background-color: #007bff;
+    padding: 10px 15px;
+}
+
+.show-CANCELADO{
+    background-color: #FF0000;
+    padding: 10px 15px;
+}
+
+.show-SOLUCIONADO{
+    background-color: #22c55e;
+    padding: 10px 15px;
+}
+
 .modal-incidente-content .modal-text{
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 15px;
+    padding: 15px 20px;
 }
 
 .modal-text .text-info{
@@ -170,13 +204,13 @@
 
 .text-info p{
     color: #1e293b;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 10px;
+    font-weight: 900;
     text-transform: uppercase;
 }
 
 .text-info strong{
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
 }
 

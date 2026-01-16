@@ -6,10 +6,13 @@ import UsuarioServicio from "../../Servicios/admin/usuarios";
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import './../../Styles/lista.css';
+import { useInventorySocket } from "../hooks/socketInventario"; // Hook personalizado
 
 import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable'; // Importación directa del plugin
+import autoTable from 'jspdf-autotable';
+
+const MySwal = withReactContent(Swal);
 
 const ProductoList = () => {
     const [productos, setProductos] = useState([]);
@@ -23,10 +26,44 @@ const ProductoList = () => {
     const [verInactivos, setVerInactivos] = useState(false);
     const API_URL = "http://localhost:8080";
 
-    // --- LÓGICA DE EXPORTACIÓN ---
+    // --- LÓGICA DE CARGA DE DATOS ---
+    const cargarProductos = (termino = "") => {
+        productoServicio.allProductos(termino)
+            .then(response => {
+                const data = response.data;
+                const lista = Array.isArray(data) ? data : (data?.content || []);
+                setProductos(lista);
+            })
+            .catch(error => {
+                console.error("Error al cargar productos:", error);
+                setProductos([]);
+            });
+    };
+
+    // --- USO DEL HOOK PERSONALIZADO ---
+    // El hook maneja la conexión, suscripción y alertas. Solo le pedimos que recargue los datos.
+    useInventorySocket(() => cargarProductos(busqueda));
+
+    useEffect(() => {
+        const delayDebounceFn = setTimeout(() => {
+            cargarProductos(busqueda);
+        }, 300);
+        return () => clearTimeout(delayDebounceFn);
+    }, [busqueda]);
+
+    useEffect(() => {
+        UsuarioServicio.allUsuario()
+            .then(response => {
+                const data = response.data;
+                const listaValida = Array.isArray(data) ? data : (data?.content || []);
+                setUsuarios(listaValida);
+            })
+            .catch(error => console.error("Error al cargar usuarios:", error));
+    }, []);
+
+    // ... (Funciones exportarExcel, exportarPDF, stats, conteos y productosFiltrados se mantienen igual)
     const exportarExcel = () => {
         if (productosFiltrados.length === 0) return Swal.fire("Aviso", "No hay datos para exportar", "info");
-        
         const data = productosFiltrados.map(p => ({
             Activo: p.nombre,
             Usuario: p.usuario,
@@ -45,30 +82,13 @@ const ProductoList = () => {
 
     const exportarPDF = () => {
         if (productosFiltrados.length === 0) return Swal.fire("Aviso", "No hay datos para exportar", "info");
-
         const doc = new jsPDF();
-        
-        // Título del PDF
         doc.setFontSize(18);
         doc.text("Reporte de Inventario de Activos", 14, 20);
-        doc.setFontSize(11);
-        doc.setTextColor(100);
-        doc.text(`Fecha de generación: ${new Date().toLocaleDateString()}`, 14, 30);
-
-        // Columnas y Filas
         const tableColumn = ["ACTIVO", "USUARIO", "SEDE", "AREA", "ESTADO", "MODELO", "EDAD EQUIPO", "OPERATIVO"];
         const tableRows = productosFiltrados.map(p => [
-            p.nombre, 
-            p.usuario, 
-            p.sede, 
-            p.area, 
-            p.estado,
-            p.cpu || 'N/A',
-            p.edad + " años",
-            p.activo ? "OPERATIVO" : "DE BAJA"
+            p.nombre, p.usuario, p.sede, p.area, p.estado, p.cpu || 'N/A', p.edad + " años", p.activo ? "OPERATIVO" : "DE BAJA"
         ]);
-
-        // Ejecutar la tabla usando la función importada directamente
         autoTable(doc, {
             head: [tableColumn],
             body: tableRows,
@@ -77,50 +97,9 @@ const ProductoList = () => {
             headStyles: { fillColor: [196, 62, 28] }, 
             styles: { fontSize: 9 }
         });
-
         doc.save("Reporte_Inventario.pdf");
     };
 
-    const cargarProductos = (termino = "") => {
-        productoServicio.allProductos(termino)
-            .then(response => {
-                const data = response.data;
-                const lista = Array.isArray(data) ? data : (data?.content || []);
-                setProductos(lista);
-            })
-            .catch(error => {
-                console.error("Error al cargar productos:", error);
-                setProductos([]);
-            });
-    };
-
-    useEffect(() => {
-        const delayDebounceFn = setTimeout(() => {
-            cargarProductos(busqueda);
-        }, 300);
-        return () => clearTimeout(delayDebounceFn);
-    }, [busqueda]);
-
-    useEffect(() => {
-        if (busqueda !== "") return;
-        const interval = setInterval(() => { cargarProductos(); }, 6000);
-        return () => clearInterval(interval);
-    }, [busqueda]);
-
-    useEffect(() => {
-        UsuarioServicio.allUsuario()
-            .then(response => {
-                const data = response.data;
-                const listaValida = Array.isArray(data) ? data : (data?.content || []);
-                setUsuarios(listaValida);
-            })
-            .catch(error => {
-                console.error("Error al cargar usuarios:", error);
-                setUsuarios([]);
-            });
-    }, []);
-
-    // --- CONTADORES ---
     const stats = (() => {
         const counts = { CPU: 0, PANTALLA: 0, TECLADO: 0, MOUSE: 0, LAPTOP: 0, IMPRESORA: 0 };
         productos.forEach(p => { if (counts.hasOwnProperty(p.nombre)) counts[p.nombre]++; });
@@ -157,10 +136,8 @@ const ProductoList = () => {
     const productosFiltrados = productos.filter(producto => {
         if (verInactivos) { if (producto.activo) return false; } 
         else { if (!producto.activo) return false; }
-
         const userProducto = (producto.usuario || "").trim().toUpperCase();
         const userFiltro = (filtroUsuario || "").trim().toUpperCase();
-        
         return (filtroUsuario === "" || userProducto === userFiltro) &&
                (filtroEstado === "" || producto.estado === filtroEstado) &&
                (filtroTipo === "" || producto.nombre === filtroTipo) &&
@@ -185,29 +162,27 @@ const ProductoList = () => {
     const actualizarActivo = (producto) => {
         const titulo = producto.activo ? '¿Desactivar activo?' : '¿Reactivar activo?';
         Swal.fire({
-            title: titulo,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: producto.activo ? '#d33' : '#22c55e',
-            confirmButtonText: 'Confirmar'
+            title: titulo, icon: 'warning', showCancelButton: true,
+            confirmButtonColor: producto.activo ? '#d33' : '#22c55e', confirmButtonText: 'Confirmar'
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
                     await productoServicio.deleteProducto(producto.id);
-                    cargarProductos();
-                    Swal.fire('Éxito', '', 'success');
-                } catch (error) { Swal.fire('Error', '', 'error'); }
+                    Swal.fire('Éxito', 'Estado actualizado', 'success');
+                    cargarProductos(busqueda);
+                } catch (error) { Swal.fire('Error', 'No se pudo actualizar', 'error'); }
             }
         });
     };
 
     return (
         <div className="container-activos-admin">
+            {/* ... Todo el JSX se mantiene igual ... */}
             <div className="content-activos">
                 <div className="titulo-content">
                     <h1 className="titulo">Lista de Activos <span>({productos.length})</span></h1>
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                        <button onClick={exportarExcel} className="edit-btn" style={{ background: '#1d6f42', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '5px' }} title="Exportar Excel">
+                        <button onClick={exportarExcel} className="edit-btn" style={{ background: '#1d6f42', border: 'none', padding: '8px', borderRadius: '5px' }} title="Exportar Excel">
                             <FileSpreadsheet size={24} color="#fff" />
                         </button>
                         <button onClick={exportarPDF} className="edit-btn" style={{ background: '#c43e1c', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '5px' }} title="Exportar PDF">
@@ -232,7 +207,7 @@ const ProductoList = () => {
                 <div className="filter-activos">
                     <div className="filter-container">
                         <div className="filter-usuarios" id="usuarios">
-                            <span>Usuarios</span>
+                            <span>Usuarios ({usuarios.length})</span>
                             {usuarios.map(usuario => {
                                 const nombreCompleto = `${usuario.nombres} ${usuario.apellidoPaterno} ${usuario.apellidoMaterno}`.trim().toUpperCase();
                                 return (
@@ -279,7 +254,7 @@ const ProductoList = () => {
 
                         <div className="filter-sedes">
                             <span>Sedes</span>
-                            {['CHORRILLOS', 'JICAMARCA', 'ÑAÑA', 'HUAYCAN', 'LURIN'].map(local => (
+                            {['CHORRILLOS', 'LURIN', 'ÑAÑA', 'HUAYCAN', 'JICAMARCA'].map(local => (
                                 <div className="input-filter-sede" key={local}>
                                     <input type="radio" name="filtroSede" checked={filtroSede === local} onChange={(e) => setFiltroSede(e.target.value)} value={local} />
                                     <label onClick={() => setFiltroSede(local)}>{local}</label>
@@ -308,13 +283,12 @@ const ProductoList = () => {
                                             <img src={`${API_URL}${producto.foto}`} alt={producto.nombre} />
                                         </div>
                                         <div className="activo-datos">
-                                            <p>{renderEstadoEmoji(producto.estado)}</p>
+                                            <div>{renderEstadoEmoji(producto.estado)}</div>
                                             <p>Estado: <strong>{producto.activo ? "ACTIVO" : "INACTIVO"}</strong></p>
                                             <p>Usuario: <strong>{producto.usuario}</strong></p>
                                             <p>Sede: <strong>{producto.sede}</strong></p>
                                             <p>Area: <strong>{producto.area}</strong></p>
                                             <p>Activo: <strong>{producto.nombre}</strong></p>
-                                            <p>Caracteristicas: <strong>{producto.descripcion}</strong></p>
                                             <p>Modelo: <strong>{producto.cpu}</strong></p>
                                             <p>Edad Equipo: <strong>{producto.edad} años</strong></p>
                                             <p>Fecha Registro : <strong>{new Date(producto.fechaRegistro).toLocaleString()}</strong> </p>
