@@ -98,7 +98,8 @@ const InformeList = () => {
                         <th>Estado</th>
                         <th>Usuario</th>
                         <th>Activo</th>
-                        <th>Motivos</th>
+                        <th>Motivo</th>
+                        <th>Descripcion</th>
                         <th>Fecha</th>
                         <th>Acciones</th>
                     </tr>
@@ -118,6 +119,7 @@ const InformeList = () => {
                                     {informe.productoEntity?.nombre} - <small>{informe.productoEntity?.cpu}</small>
                                 </td>
                                 <td>{informe.motivo}</td>
+                                <td>{informe.descripcion}</td>
                                 <td>{new Date(informe.fechaInforme).toLocaleString()}</td>
                                 <td>
                                     <button

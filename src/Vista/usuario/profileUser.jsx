@@ -1,57 +1,93 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Monitor, Users, FileBarChart, MapPin } from 'lucide-react';
+import { Monitor, FileBarChart, PlusCircle, ArrowUpRight } from 'lucide-react';
 import './../../Styles/profileUser.css';
-import activoImg from './../../Imagen/activoImg.jpg'
-import usuarioImg from './../../Imagen/usuarioImg.jpg'
-import informeImg from './../../Imagen/informeImg.jpg'
-import sedeImg from './../../Imagen/sedeImg.jpg'
+
+import activoImg from './../../Imagen/activoImg.jpg';
+import informeImg from './../../Imagen/informeImg.jpg';
 
 const ProfileUser = () => {
-
-    const secciones = [
-        { id: "activos", titulo: 'TUS ACTIVOS', img: activoImg, ruta: '/user/mis-activos', crear:'/user/crear-activo', icon: <Monitor size={32} /> },
-        { id: "informes", titulo: 'TUS INFORMES', img: informeImg, ruta: '/user/mis-informes', crear:'/user/crear-informe' ,icon: <FileBarChart size={32} /> },
-    ];
-
     const [indice, setIndice] = useState(0);
 
-    useEffect(() => {
-        const intervalo = setInterval(() => {
-            setIndice((prev) => (prev + 1) % secciones.length)
-        }, 2000);
-        return () => clearInterval(intervalo);
+    const secciones = [
+        { 
+            id: "activos", 
+            titulo: 'Mis Activos', 
+            descripcion: 'Revisa los equipos asignados a tu nombre y su estado actual.',
+            img: activoImg, 
+            ruta: '/user/mis-activos', 
+            crear: '/user/crear-activo', 
+            icon: <Monitor size={28} />,
+            color: '#6366f1' 
+        },
+        { 
+            id: "informes", 
+            titulo: 'Mis Informes', 
+            descripcion: 'Genera reportes de incidencias o solicita soporte técnico.',
+            img: informeImg, 
+            ruta: '/user/mis-informes', 
+            crear: '/user/crear-informe', 
+            icon: <FileBarChart size={28} />,
+            color: '#8b5cf6' 
+        },
+    ];
+
+    const siguienteSlide = useCallback(() => {
+        setIndice((prev) => (prev + 1) % secciones.length);
     }, [secciones.length]);
 
+    useEffect(() => {
+        const intervalo = setInterval(siguienteSlide, 6000); // Un poco más lento para leer bien
+        return () => clearInterval(intervalo);
+    }, [siguienteSlide]);
+
     return (
-        <div className="carrusel-secciones">
-            <div
-                className="slider-wrapper"
-                style={{ transform: `translateX(-${indice * 100}%)` }}
-            >
+        <div className="user-hero">
+            {/* Progreso Visual Superior */}
+            <div className="progress-bar-container">
+                {secciones.map((_, i) => (
+                    <div 
+                        key={i} 
+                        className={`progress-step ${i === indice ? 'active' : ''}`}
+                        onClick={() => setIndice(i)}
+                    />
+                ))}
+            </div>
+
+            <div className="user-slider" style={{ transform: `translateX(-${indice * 100}%)` }}>
                 {secciones.map((sec) => (
-                    <div className="seccion-container" key={sec.id}>
-                        <div className="seccion-imagen">
-                            <img src={sec.img} alt="" />
+                    <div className="user-slide-item" key={sec.id}>
+                        <div className="user-slide-bg">
+                            <img src={sec.img} alt="" className={indice === secciones.indexOf(sec) ? 'zoom-effect' : ''} />
+                            <div className="user-overlay"></div>
                         </div>
-                        <div className="seccion-content">
-                            <h2>{sec.titulo}</h2>
-                            <p>Dale click al botón para que puedas ver todos los {sec.titulo.toLowerCase()}</p>
-                            <Link to={sec.ruta} className="btn-seccion">
-                                <span>Ver {sec.titulo}</span>
-                                {sec.icon}
-                            </Link>
-                            <Link to={sec.crear} className="btn-seccion">
-                                <span>Crear {sec.titulo}</span>
-                                {sec.icon}
-                            </Link>
+
+                        <div className="user-slide-content">
+                            <div className="user-card-glass">
+                                <div className="user-icon-box" style={{ backgroundColor: sec.color }}>
+                                    {sec.icon}
+                                </div>
+                                <h2>{sec.titulo}</h2>
+                                <p>{sec.descripcion}</p>
+                                
+                                <div className="user-actions">
+                                    <Link to={sec.ruta} className="user-btn primary">
+                                        <span>Ver Listado</span>
+                                        <ArrowUpRight size={18} />
+                                    </Link>
+                                    
+                                    <Link to={sec.crear} className="user-btn secondary">
+                                        <PlusCircle size={18} />
+                                        <span>Crear uno nuevo</span>
+                                    </Link>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 ))}
             </div>
         </div>
     );
-
 };
 
 export default ProfileUser;

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Smile, Meh, Frown, Search, Archive, Pencil, BookOpenText, BadgeCheck, FileSpreadsheet, FileText } from 'lucide-react';
+import { Smile, Meh, Frown, Search, Archive, Pencil, BookOpenText, BadgeCheck, FileSpreadsheet, FileText, RotateCcw } from 'lucide-react';
 import { Link } from "react-router-dom";
 import productoServicio from "../../Servicios/admin/productos";
 import UsuarioServicio from "../../Servicios/admin/usuarios";
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import './../../Styles/lista.css';
-import { useInventorySocket } from "../hooks/socketInventario"; // Hook personalizado
+import { useInventorySocket } from "../hooks/socketInventario";
 
 import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
@@ -26,79 +26,121 @@ const ProductoList = () => {
     const [verInactivos, setVerInactivos] = useState(false);
     const API_URL = "http://localhost:8080";
 
-    // --- LÓGICA DE CARGA DE DATOS ---
     const cargarProductos = (termino = "") => {
-        productoServicio.allProductos(termino)
-            .then(response => {
-                const data = response.data;
-                const lista = Array.isArray(data) ? data : (data?.content || []);
-                setProductos(lista);
-            })
-            .catch(error => {
-                console.error("Error al cargar productos:", error);
-                setProductos([]);
-            });
+        productoServicio.allProductos(termino).then(response => {
+            const data = response.data;
+            const lista = Array.isArray(data) ? data : (data?.content || []);
+            setProductos(lista);
+        }).catch(error => {
+            console.error("Error al cargar productos:", error);
+            setProductos([]);
+        });
     };
 
-    // --- USO DEL HOOK PERSONALIZADO ---
-    // El hook maneja la conexión, suscripción y alertas. Solo le pedimos que recargue los datos.
+    useEffect(() => {
+        const intervalo = setInterval(() => {
+            cargarProductos(busqueda);
+        }, 8000);
+        return () => clearInterval(intervalo);
+    }, [busqueda]);
+
     useInventorySocket(() => cargarProductos(busqueda));
 
     useEffect(() => {
-        const delayDebounceFn = setTimeout(() => {
-            cargarProductos(busqueda);
-        }, 300);
-        return () => clearTimeout(delayDebounceFn);
+        const delay = setTimeout(() => cargarProductos(busqueda), 300);
+        return () => clearTimeout(delay);
     }, [busqueda]);
 
     useEffect(() => {
-        UsuarioServicio.allUsuario()
-            .then(response => {
-                const data = response.data;
-                const listaValida = Array.isArray(data) ? data : (data?.content || []);
-                setUsuarios(listaValida);
-            })
-            .catch(error => console.error("Error al cargar usuarios:", error));
+        UsuarioServicio.allUsuario().then(res => {
+            const data = res.data;
+            setUsuarios(Array.isArray(data) ? data : (data?.content || []));
+        });
     }, []);
 
-    // ... (Funciones exportarExcel, exportarPDF, stats, conteos y productosFiltrados se mantienen igual)
-    const exportarExcel = () => {
-        if (productosFiltrados.length === 0) return Swal.fire("Aviso", "No hay datos para exportar", "info");
-        const data = productosFiltrados.map(p => ({
-            Activo: p.nombre,
+    // --- FUNCIONES DE EXPORTACIÓN CON FILTROS ---
+
+    const exportToExcel = () => {
+        // Usamos productosFiltrados para que el Excel respete los filtros de la interfaz
+        const dataToExport = productosFiltrados.map(p => ({
+            Nombre: p.nombre,
+            CPU: p.cpu,
             Usuario: p.usuario,
             Sede: p.sede,
             Area: p.area,
             Estado: p.estado,
-            Modelo: p.cpu,
-            Edad: p.edad + " años",
+            Edad: p.edad,
             Registro: new Date(p.fechaRegistro).toLocaleDateString()
         }));
-        const ws = XLSX.utils.json_to_sheet(data);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Inventario");
-        XLSX.writeFile(wb, "Reporte_Inventario.xlsx");
+
+        const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Inventario");
+        XLSX.writeFile(workbook, `Reporte_Inventario_${new Date().toLocaleDateString()}.xlsx`);
     };
 
-    const exportarPDF = () => {
-        if (productosFiltrados.length === 0) return Swal.fire("Aviso", "No hay datos para exportar", "info");
+    const exportToPDF = () => {
         const doc = new jsPDF();
-        doc.setFontSize(18);
-        doc.text("Reporte de Inventario de Activos", 14, 20);
-        const tableColumn = ["ACTIVO", "USUARIO", "SEDE", "AREA", "ESTADO", "MODELO", "EDAD EQUIPO", "OPERATIVO"];
-        const tableRows = productosFiltrados.map(p => [
-            p.nombre, p.usuario, p.sede, p.area, p.estado, p.cpu || 'N/A', p.edad + " años", p.activo ? "OPERATIVO" : "DE BAJA"
-        ]);
+        const tableColumn = ["Nombre", "CPU", "Usuario", "Sede", "Area", "Estado"];
+        const tableRows = [];
+
+        productosFiltrados.forEach(p => {
+            const rowData = [
+                p.nombre,
+                p.cpu,
+                p.usuario,
+                p.sede,
+                p.area,
+                p.estado
+            ];
+            tableRows.push(rowData);
+        });
+
         autoTable(doc, {
             head: [tableColumn],
             body: tableRows,
-            startY: 35,
-            theme: 'grid',
-            headStyles: { fillColor: [196, 62, 28] }, 
-            styles: { fontSize: 9 }
+            startY: 20,
+            theme: 'grid'
         });
-        doc.save("Reporte_Inventario.pdf");
+
+        doc.text("Reporte de Inventario Filtrado", 14, 15);
+        doc.save(`Reporte_Inventario_${new Date().toLocaleDateString()}.pdf`);
     };
+
+    // --------------------------------------------
+
+    const actualizarActivo = (producto) => {
+        const titulo = producto.activo ? '¿Archivar Activo?' : '¿Reactivar Activo?';
+        MySwal.fire({
+            title: titulo,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: producto.activo ? '#ef4444' : '#22c55e',
+            confirmButtonText: 'Sí, confirmar'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    await productoServicio.deleteProducto(producto.id);
+                    cargarProductos(busqueda);
+                    MySwal.fire('¡Éxito!', 'Estado actualizado.', 'success');
+                } catch (error) {
+                    MySwal.fire('Error', 'No se pudo actualizar.', 'error');
+                }
+            }
+        });
+    };
+
+    const productosFiltrados = productos.filter(p => {
+        if (verInactivos) { if (p.activo) return false; }
+        else { if (!p.activo) return false; }
+        const userProducto = (p.usuario || "").trim().toUpperCase();
+        const userFiltro = (filtroUsuario || "").trim().toUpperCase();
+        return (filtroUsuario === "" || userProducto === userFiltro) &&
+            (filtroEstado === "" || p.estado === filtroEstado) &&
+            (filtroTipo === "" || p.nombre === filtroTipo) &&
+            (filtroArea === "" || p.area === filtroArea) &&
+            (filtroSede === "" || p.sede === filtroSede);
+    });
 
     const stats = (() => {
         const counts = { CPU: 0, PANTALLA: 0, TECLADO: 0, MOUSE: 0, LAPTOP: 0, IMPRESORA: 0 };
@@ -133,18 +175,6 @@ const ProductoList = () => {
         return countArea;
     })();
 
-    const productosFiltrados = productos.filter(producto => {
-        if (verInactivos) { if (producto.activo) return false; } 
-        else { if (!producto.activo) return false; }
-        const userProducto = (producto.usuario || "").trim().toUpperCase();
-        const userFiltro = (filtroUsuario || "").trim().toUpperCase();
-        return (filtroUsuario === "" || userProducto === userFiltro) &&
-               (filtroEstado === "" || producto.estado === filtroEstado) &&
-               (filtroTipo === "" || producto.nombre === filtroTipo) &&
-               (filtroArea === "" || producto.area === filtroArea) &&
-               (filtroSede === "" || producto.sede === filtroSede);
-    });
-
     const limpiarFiltros = () => {
         setFiltroUsuario(""); setFiltroEstado(""); setFiltroTipo(""); setFiltroArea(""); setFiltroSede(""); setBusqueda("");
     };
@@ -159,160 +189,128 @@ const ProductoList = () => {
         }
     };
 
-    const actualizarActivo = (producto) => {
-        const titulo = producto.activo ? '¿Desactivar activo?' : '¿Reactivar activo?';
-        Swal.fire({
-            title: titulo, icon: 'warning', showCancelButton: true,
-            confirmButtonColor: producto.activo ? '#d33' : '#22c55e', confirmButtonText: 'Confirmar'
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    await productoServicio.deleteProducto(producto.id);
-                    Swal.fire('Éxito', 'Estado actualizado', 'success');
-                    cargarProductos(busqueda);
-                } catch (error) { Swal.fire('Error', 'No se pudo actualizar', 'error'); }
-            }
-        });
-    };
-
     return (
         <div className="container-activos-admin">
-            {/* ... Todo el JSX se mantiene igual ... */}
             <div className="content-activos">
                 <div className="titulo-content">
-                    <h1 className="titulo">Lista de Activos <span>({productos.length})</span></h1>
-                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                        <button onClick={exportarExcel} className="edit-btn" style={{ background: '#1d6f42', border: 'none', padding: '8px', borderRadius: '5px' }} title="Exportar Excel">
-                            <FileSpreadsheet size={24} color="#fff" />
-                        </button>
-                        <button onClick={exportarPDF} className="edit-btn" style={{ background: '#c43e1c', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '5px' }} title="Exportar PDF">
-                            <FileText size={24} color="#fff" />
-                        </button>
+                    <h1 className="titulo">Gestión de Inventario <span>({productosFiltrados.length})</span></h1>
+                    <div className="header-actions">
+                        <button onClick={exportToExcel} className="export-btn excel"><FileSpreadsheet size={20} /> Excel</button>
+                        <button onClick={exportToPDF} className="export-btn pdf"><FileText size={20} /> PDF</button>
                         <Link className="add-btn" to="/admin/Crear-Activo">Agregar</Link>
                     </div>
                 </div>
 
-                <div className="search-container" style={{ margin: "20px 0", position: "relative" }}>
-                    <Search style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#888" }} size={20} />
+                <div className="search-bar-container">
+                    <Search className="search-icon" size={20} />
                     <input
                         type="text"
-                        placeholder="Buscar por dispositivo, usuario o apellido..."
+                        placeholder="Buscar activo..."
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
                         className="search-input"
-                        style={{ padding: "10px 10px 10px 40px", width: "100%", borderRadius: "8px", border: "1px solid #ddd", fontSize: "16px" }}
                     />
                 </div>
 
-                <div className="filter-activos">
-                    <div className="filter-container">
-                        <div className="filter-usuarios" id="usuarios">
-                            <span>Usuarios ({usuarios.length})</span>
-                            {usuarios.map(usuario => {
-                                const nombreCompleto = `${usuario.nombres} ${usuario.apellidoPaterno} ${usuario.apellidoMaterno}`.trim().toUpperCase();
+                <div className="main-inventory-grid">
+                    <aside className="filter-sidebar">
+                        <div className="filter-section">
+                            <span className="section-title">Vista</span>
+                            <button className={`view-toggle ${verInactivos ? 'is-red' : 'is-green'}`} onClick={() => setVerInactivos(!verInactivos)}>
+                                {verInactivos ? "Viendo: Archivados" : "Viendo: Activos"}
+                            </button>
+                        </div>
+
+                        <div className="filter-section scrollable">
+                            <span className="section-title">Usuarios</span>
+                            {usuarios.map(u => {
+                                const nombre = `${u.nombres} ${u.apellidoPaterno} ${u.apellidoMaterno}`.trim().toUpperCase();
                                 return (
-                                    <div className="input-filter-usuario" key={usuario.id}>
-                                        <input type="radio" name="filtroUsuario" checked={filtroUsuario === nombreCompleto} onChange={() => setFiltroUsuario(nombreCompleto)} />
-                                        <label onClick={() => setFiltroUsuario(nombreCompleto)}>{nombreCompleto}</label>
-                                        <strong className="usuario-contador">({conteosUsuarios[nombreCompleto] || 0})</strong>
-                                    </div>
+                                    <label key={u.id} className="radio-label">
+                                        <input type="radio" name="fUser" checked={filtroUsuario === nombre} onChange={() => setFiltroUsuario(nombre)} />
+                                        <span>{nombre} <strong>({conteosUsuarios[nombre] || 0})</strong></span>
+                                    </label>
                                 );
                             })}
                         </div>
-                        
-                        <div className="filter-estados">
-                            <span>Estado del Equipo</span>
+
+                        <div className="filter-section">
+                            <span className="section-title">Estado</span>
                             {['EXCELENTE', 'REGULAR', 'CRITICO'].map(est => (
-                                <div className="input-filter-estado" key={est}>
-                                    <input type="radio" name="filtroEstado" checked={filtroEstado === est} onChange={(e) => setFiltroEstado(e.target.value)} value={est} />
-                                    <label onClick={() => setFiltroEstado(est)}>{est}</label>
-                                </div>
+                                <label key={est} className="radio-label">
+                                    <input type="radio" name="fEst" checked={filtroEstado === est} onChange={() => setFiltroEstado(est)} />
+                                    <span>{est}</span>
+                                </label>
                             ))}
                         </div>
 
-                        <div className="filter-tipo-activos">
-                            <span>Tipo de Activo</span>
+                        <div className="filter-section">
+                            <span className="section-title">Tipo</span>
                             {['CPU', 'PANTALLA', 'MOUSE', 'LAPTOP', 'TECLADO', 'IMPRESORA'].map(tipo => (
-                                <div className="input-filter-activo" key={tipo}>
-                                    <input type="radio" name="filtroTipo" checked={filtroTipo === tipo} onChange={(e) => setFiltroTipo(e.target.value)} value={tipo} />
-                                    <label onClick={() => setFiltroTipo(tipo)}>{tipo}</label>
-                                    <strong className="activo-contador">({stats[tipo] || 0})</strong>
-                                </div>
+                                <label key={tipo} className="radio-label">
+                                    <input type="radio" name="fTipo" checked={filtroTipo === tipo} onChange={() => setFiltroTipo(tipo)} />
+                                    <span>{tipo} <strong>({stats[tipo] || 0})</strong></span>
+                                </label>
                             ))}
                         </div>
 
-                        <div className="filter-areas">
-                            <span>Areas</span>
+                        <div className="filter-section scrollable">
+                            <span className="section-title">Áreas</span>
                             {['OPERACIONES', 'SISTEMAS', 'CONTABILIDAD', 'CAJA', 'RECAUDO', 'MANTENIMIENTO', 'ALMACEN', 'LIMPIEZA', 'PLAMER'].map(area => (
-                                <div className="input-filter-area" key={area}>
-                                    <input type="radio" name="filtroArea" checked={filtroArea === area} onChange={(e) => setFiltroArea(e.target.value)} value={area} />
-                                    <label onClick={() => setFiltroArea(area)}>{area}</label>
-                                    <strong className="area-contador">({conteosAreas[area] || 0})</strong>
-                                </div>
+                                <label key={area} className="radio-label">
+                                    <input type="radio" name="fArea" checked={filtroArea === area} onChange={() => setFiltroArea(area)} />
+                                    <span>{area} <strong>({conteosAreas[area] || 0})</strong></span>
+                                </label>
                             ))}
                         </div>
 
-                        <div className="filter-sedes">
-                            <span>Sedes</span>
+                        <div className="filter-section">
+                            <span className="section-title">Sedes</span>
                             {['CHORRILLOS', 'LURIN', 'ÑAÑA', 'HUAYCAN', 'JICAMARCA'].map(local => (
-                                <div className="input-filter-sede" key={local}>
-                                    <input type="radio" name="filtroSede" checked={filtroSede === local} onChange={(e) => setFiltroSede(e.target.value)} value={local} />
-                                    <label onClick={() => setFiltroSede(local)}>{local}</label>
-                                    <strong className="sede-contador">({conteosSedes[local] || 0})</strong>
-                                </div>
+                                <label key={local} className="radio-label">
+                                    <input type="radio" name="fSede" checked={filtroSede === local} onChange={() => setFiltroSede(local)} />
+                                    <span>{local} <strong>({conteosSedes[local] || 0})</strong></span>
+                                </label>
                             ))}
                         </div>
 
-                        <div className="filter-estado-activo">
-                            <span>Estado Activo</span>
-                            <button className="btn-ctrl-activo" type="button" onClick={() => setVerInactivos(!verInactivos)} style={{ backgroundColor: verInactivos ? '#22c55e' : '#ff4d4d', fontWeight: 'bold' }}>
-                                {verInactivos ? "Ver Activos" : "Ver Archivados"}
-                            </button>
-                        </div>
-                        <div className="filter-accion">
-                            <button type="button" onClick={limpiarFiltros}>Limpiar Filtros</button>
-                        </div>
-                    </div>
+                        <button className="reset-btn" onClick={limpiarFiltros}><RotateCcw size={16} /> Limpiar</button>
+                    </aside>
 
-                    <div className="list-activos">
-                        <div className="activos-flex">
-                            {productosFiltrados.length > 0 ? (
-                                productosFiltrados.map(producto => (
-                                    <div className="activo-card" key={producto.id}>
-                                        <div className="activo-foto">
-                                            <img src={`${API_URL}${producto.foto}`} alt={producto.nombre} />
-                                        </div>
-                                        <div className="activo-datos">
-                                            <div>{renderEstadoEmoji(producto.estado)}</div>
-                                            <p>Estado: <strong>{producto.activo ? "ACTIVO" : "INACTIVO"}</strong></p>
-                                            <p>Usuario: <strong>{producto.usuario}</strong></p>
-                                            <p>Sede: <strong>{producto.sede}</strong></p>
-                                            <p>Area: <strong>{producto.area}</strong></p>
-                                            <p>Activo: <strong>{producto.nombre}</strong></p>
-                                            <p>Modelo: <strong>{producto.cpu}</strong></p>
-                                            <p>Edad Equipo: <strong>{producto.edad} años</strong></p>
-                                            <p>Fecha Registro : <strong>{new Date(producto.fechaRegistro).toLocaleString()}</strong> </p>
-                                        </div>
-                                        <div className="activos-accion">
-                                            <Link className="btn-editar-activo" to={`/admin/activo/editar/${producto.id}`}><Pencil fill="#ffec83" size={24} color="#000" /></Link>
-                                            <button className="btn-toggle-activo" onClick={() => actualizarActivo(producto)}>
-                                                {producto.activo ? <Archive fill="#ff7878ff" size={24} color="#000" /> : <BadgeCheck fill="#8db3f1ff" size={24} color="#000" />}
-                                            </button>
-                                            <Link className="btn-historial-activo" to={`/admin/historial-activo/${producto.id}`}><BookOpenText fill="#69d591ff" size={24} color="#000" /></Link>
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div style={{ textAlign: 'center', width: '100%', padding: '20px' }}>
-                                    <p>No se encontraron activos que coincidan con los filtros.</p>
+                    <main className="assets-grid">
+                        {productosFiltrados.map(p => (
+                            <div className="asset-card" key={p.id}>
+                                <div className="asset-img-container">
+                                    <img src={`${API_URL}${p.foto}`} alt={p.nombre} />
+                                    <div className="status-emoji">{renderEstadoEmoji(p.estado)}</div>
                                 </div>
-                            )}
-                        </div>
-                    </div>
+                                <div className="asset-info">
+                                    <span className="badge-name">{p.nombre}</span>
+                                    <h3>{p.cpu}</h3>
+                                    <div className="asset-details">
+                                        <p><span>Usuario:</span> {p.usuario}</p>
+                                        <p><span>Sede/Área:</span> {p.sede} / {p.area}</p>
+                                        <p><span>Edad:</span> {p.edad} años</p>
+                                        <p><span>Descripción:</span> {p.descripcion}</p>
+                                        <p><span>Registro:</span> {new Date(p.fechaRegistro).toLocaleDateString()}</p>
+                                        <p><span>Estado</span></p>
+                                        <p className={`estado estado-${p.activo ? 'activo' : 'archivado'}`}></p>
+                                    </div>
+                                </div>
+                                <div className="asset-actions">
+                                    <Link className="act-edit" to={`/admin/activo/editar/${p.id}`}><Pencil size={18} /></Link>
+                                    <button className="act-toggle" onClick={() => actualizarActivo(p)}>
+                                        {p.activo ? <Archive size={18} /> : <BadgeCheck size={18} />}
+                                    </button>
+                                    <Link className="act-history" to={`/admin/historial-activo/${p.id}`}><BookOpenText size={18} /></Link>
+                                </div>
+                            </div>
+                        ))}
+                    </main>
                 </div>
             </div>
         </div>
     );
-}
+};
 
 export default ProductoList;
