@@ -1,87 +1,112 @@
-.informe{
+/* Contenedor que permite espacio para Header y Footer */
+.informe-section-container {
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 40px 20px; /* Espacio para que no choque con header/footer */
+    background-color: #f8fafc;
+    min-height: calc(100vh - 160px); /* Ajuste dinámico restando header/footer aprox */
+}
+
+.container-compacto-informe {
+    display: flex;
+    max-width: 850px; /* Reducido de 1050px */
     width: 100%;
-    height: 100vh;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
     overflow: hidden;
+    max-height: 600px; /* Evita que crezca demasiado */
 }
 
-.container-crear-informe{
-    width: 80%;
-    height: 450px;
-    display: flex;
-    align-items: center;
-    box-shadow: 0 0 5px 10px #e1e1e1;
-    border-radius: 15px;
+/* Lado del Formulario - Más estrecho y limpio */
+.content-informe-slim {
+    flex: 1.2;
+    padding: 2rem 2.5rem;
 }
 
-.content-informe{
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 0 20px;
+.header-slim h2 {
+    color: #0f172a;
+    font-size: 1.4rem; /* Texto más pequeño */
+    font-weight: 700;
+    margin-bottom: 4px;
 }
 
-.content-informe h2{
-    color: var(--black);
-    text-transform: uppercase;
+.header-slim p {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
 }
 
-.content-informe form{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.content-informe p{
-    color: var(--success);
-    font-weight: 900;
-    margin: 2px 0;
-    font-size: 10px;
-    text-transform: uppercase;
-}
-
-form .form-group{
-    display: grid;
-    gap: 8px;
+/* Grupos de inputs reducidos */
+.group-slim {
     margin-bottom: 12px;
 }
 
-.form-group label{
-    font-size: 13px;
-    font-weight: 900;
-    color: #555;
-    text-transform: uppercase;
+.group-slim label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 4px;
 }
 
-.form-group input,
-.form-group select,
-.form-group textarea{
-    padding: 10px 15px;
-    outline: none;
-    text-transform: capitalize;
-    color: var(--black);
-    font-weight: 700;
-    border: 1px solid #e1e1e1;
-    transition: border 1s ease;
+.group-slim input, 
+.group-slim select, 
+.group-slim textarea {
+    width: 100%;
+    padding: 10px 14px; /* Padding más compacto */
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background-color: #fdfdfd;
+    box-sizing: border-box;
 }
 
-.form-group input:valid,
-.form-group select:valid,
-.form-group textarea:valid{
-    border: 1px solid var(--tittle);
+.group-slim textarea {
+    height: 80px; /* Altura de textarea reducida */
 }
 
-.content-img-informe{
-    flex: 1;
-    overflow: hidden;
-    height: 100%;
+/* Botón Compacto */
+.btn-compacto {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    background-color: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s;
 }
 
-.content-img-informe img{
+.btn-compacto:hover {
+    background-color: #334155;
+}
+
+/* Imagen lateral compacta */
+.image-slim-side {
+    flex: 0.8;
+    background: #f1f5f9;
+}
+
+.image-slim-side img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+/* SweetAlert ajustado */
+.swal-custom-radius {
+    border-radius: 12px !important;
+    padding: 10px !important;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    .container-compacto-informe { flex-direction: column; max-height: none; }
+    .image-slim-side { display: none; }
+    .content-informe-slim { padding: 1.5rem; }
 }

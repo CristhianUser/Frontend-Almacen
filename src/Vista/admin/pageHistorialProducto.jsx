@@ -12,44 +12,53 @@ const HistorialProducto = () => {
         productoServicio.historialProducto(id)
             .then(response => {
                 const respuesta = response.data;
-                // CORRECCIÓN: Guardar los datos, no el booleano
                 setHistorial(Array.isArray(respuesta) ? respuesta : []);
             })
             .catch(error => console.error("Error:", error))
             .finally(() => setCargando(false));
     }, [id]);
 
-    if (cargando) return <p>Cargando historial...</p>;
+    if (cargando) return (
+        <div className="loading-container">
+            <div className="spinner"></div>
+            <p>Cargando historial...</p>
+        </div>
+    );
 
     return (
         <div className="container-historial">
             <div className="content-historial">
-                <h1>Historial del Activo con ID: {id}</h1>
-                <div className="eventos">
+                <header className="historial-header">
+                    <h1>Historial del Activo</h1>
+                    <span className="badge-id">ID: {id}</span>
+                </header>
+
+                <div className="timeline">
                     {historial.length > 0 ? (
                         historial.map((evento) => (
-                            <div key={evento.id} className={`evento-card ${evento.tipoEvento}`}>
-                                <div className="evento-header">
-                                    <span className={`tipo-${evento.tipoEvento}`}>{evento.tipoEvento}</span>
-                                    <div className="fecha-evento">
-                                        {new Date(evento.fecha).toLocaleDateString()}
-                                        <small>{new Date(evento.fecha).toLocaleString('es-ES', {
-                                            weekday: 'long', // "martes"
-                                            day: '2-digit',   // "15"
-                                            month: '2-digit', // "01"
-                                            hour: '2-digit',  // "17"
-                                            minute: '2-digit' // "05"
-                                        })}</small>
-                                    </div>
+                            <div key={evento.id} className="timeline-item">
+                                <div className={`timeline-dot ${evento.tipoEvento}`}></div>
+                                <div className="timeline-date">
+                                    <p>{new Date(evento.fecha).toLocaleDateString()}</p>
+                                    <small>{new Date(evento.fecha).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
                                 </div>
-                                <div className="evento-body">
+                                <div className="timeline-content">
+                                    <div className="event-meta">
+                                        <span className={`tag-tipo ${evento.tipoEvento}`}>
+                                            {evento.tipoEvento.replace('_', ' ')}
+                                        </span>
+                                        <span className="responsable">
+                                            <b>Por:</b> {evento.usuarioResponsable}
+                                        </span>
+                                    </div>
                                     <p className="detalle">{evento.detalle}</p>
-                                    <p className="responsable">Responsable: {evento.usuarioResponsable}</p>
                                 </div>
                             </div>
                         ))
                     ) : (
-                        <p>No hay eventos registrados para este equipo.</p>
+                        <div className="no-data">
+                            <p>No hay eventos registrados para este equipo.</p>
+                        </div>
                     )}
                 </div>
             </div>

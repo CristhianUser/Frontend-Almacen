@@ -6,61 +6,73 @@ import withReactContent from 'sweetalert2-react-content';
 
 const MySwal = withReactContent(Swal);
 
+// Configuración de estilos y contenido por tipo de mensaje
+const alertConfig = {
+    NUEVO_INCIDENTE: (data) => ({
+        icon: 'error',
+        customClass: { popup: 'swal-toast-alert' },
+        html: `
+            <div class="custom-notification">
+                <h1 class="title-incident">Incidente Detectado</h1>
+                <span class="subtitle">${data.area}</span>
+                <p class="description">Equipo: <strong>${data.equipo}</strong> - ${data.motivo}</p>
+            </div>`
+    }),
+    NUEVO_ACTIVO: (data) => ({
+        icon: 'success',
+        customClass: { popup: 'swal-toast-create' },
+        html: `
+            <div class="custom-notification">
+                <h1 class="title-create">Nuevo Activo</h1>
+                <span class="subtitle">Registrado por: ${data.usuario}</span>
+                <p class="description">Se ha añadido un <strong>${data.equipo}</strong> al inventario.</p>
+            </div>`
+    }),
+    CAMBIO_ESTADO: (data) => ({
+        icon: 'info',
+        customClass: { popup: 'swal-toast-status' },
+        html: `
+            <div class="custom-notification">
+                <h1 class="title-status">Estado Actualizado</h1>
+                <span class="subtitle">${data.usuario}</span>
+                <p class="description">El activo <strong>${data.activo}</strong> cambió a <span class="badge-status">${data.estadoActivo}</span></p>
+            </div>`
+    })
+};
+
 export const useInventorySocket = (onUpdate, deps = []) => {
     const API_URL = "http://localhost:8080";
 
     useEffect(() => {
-        let socket = null;
-        let stompClient = null;
+        let socket = new SockJS(`${API_URL}/inventario-TI`);
+        let stompClient = Stomp.over(socket);
+        stompClient.debug = null;
 
-        const conectar = () => {
-            try {
-                socket = new SockJS(`${API_URL}/inventario-TI`);
-                stompClient = Stomp.over(socket);
-                stompClient.debug = null; 
-
-                stompClient.connect({}, () => {
-                    stompClient.subscribe('/topic/admin-message', (payload) => {
-                        const data = JSON.parse(payload.body);
-
-                        if (data.tipo === "NUEVO_INCIDENTE") {
-                            MySwal.fire({
-                                toast: true, position: 'top-end', icon: 'error',
-                                title: 'Nuevo Incidente', text: `${data.equipo} - ${data.motivo}`,
-                                showConfirmButton: false, timer: 4000
-                            });
-                        } else if (data.tipo === "NUEVO_ACTIVO") {
-                            MySwal.fire({
-                                toast: true, position: 'top-end', icon: 'success',
-                                title: 'Activo Registrado', text: 'Nuevo equipo añadido',
-                                showConfirmButton: false, timer: 3000
-                            });
-                        } else if (data.tipo === "CAMBIO_ESTADO") {
-                            MySwal.fire({
-                                toast: true, position: 'top-end', icon: 'warning',
-                                title: 'Cambio de Estado', text: `ID ${data.idActivo} actualizado a ${data.estadoActivo}`,
-                                showConfirmButton: false, timer: 3000
-                            });
-                        }
-
-                        // Ejecutar la función de recarga que pase el componente
-                        if (onUpdate) onUpdate(data);
+        stompClient.connect({}, () => {
+            stompClient.subscribe('/topic/admin-message', (payload) => {
+                const data = JSON.parse(payload.body);
+                
+                // Obtenemos la configuración según el tipo
+                const configBuilder = alertConfig[data.tipo];
+                
+                if (configBuilder) {
+                    const config = configBuilder(data);
+                    MySwal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 60000, 
+                        timerProgressBar: true,
+                        ...config
                     });
-                }, (error) => {
-                    console.warn("⚠️ WebSocket: Reconectando...");
-                });
-            } catch (err) {
-                console.error("❌ WebSocket: Error", err);
-            }
-        };
+                }
 
-        conectar();
+                if (onUpdate) onUpdate(data);
+            });
+        });
 
         return () => {
-            if (stompClient?.ws?.readyState === 1) {
-                stompClient.disconnect();
-            }
+            if (stompClient?.ws?.readyState === 1) stompClient.disconnect();
         };
-    // Pasamos las dependencias para que el socket sepa cuándo refrescarse si es necesario
-    }, [...deps]); 
+    }, [...deps]);
 };

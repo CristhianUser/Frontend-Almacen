@@ -58,10 +58,7 @@ const ProductoList = () => {
         });
     }, []);
 
-    // --- FUNCIONES DE EXPORTACIÓN CON FILTROS ---
-
     const exportToExcel = () => {
-        // Usamos productosFiltrados para que el Excel respete los filtros de la interfaz
         const dataToExport = productosFiltrados.map(p => ({
             Nombre: p.nombre,
             CPU: p.cpu,
@@ -286,14 +283,14 @@ const ProductoList = () => {
                                 </div>
                                 <div className="asset-info">
                                     <span className="badge-name">{p.nombre}</span>
-                                    <h3>{p.cpu}</h3>
                                     <div className="asset-details">
+                                        <p><span>Modelo:</span> {p.cpu}</p>
                                         <p><span>Usuario:</span> {p.usuario}</p>
                                         <p><span>Sede/Área:</span> {p.sede} / {p.area}</p>
                                         <p><span>Edad:</span> {p.edad} años</p>
                                         <p><span>Descripción:</span> {p.descripcion}</p>
-                                        <p><span>Registro:</span> {new Date(p.fechaRegistro).toLocaleDateString()}</p>
-                                        <p><span>Estado</span></p>
+                                        <p><span>Registro:</span> {new Date(p.fechaRegistro).toLocaleString()}</p>
+                                        <p><span>Estado:</span></p>
                                         <p className={`estado estado-${p.activo ? 'activo' : 'archivado'}`}></p>
                                     </div>
                                 </div>

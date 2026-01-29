@@ -1,122 +1,183 @@
+:root {
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --bg-reg: #f8fafc;
+}
+
 .registro-container {
-    width: 100%;
+    width: 100vw;
     height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: var(--hover);
+    background-color: var(--bg-reg);
     overflow: hidden;
 }
 
 .registro-content {
     display: flex;
-    width: 80%;
-    height: 95%;
+    width: 95%;
+    max-width: 1100px;
+    height: 90%;
+    max-height: 700px;
     background: #fff;
-    box-shadow: 0 0 5px 10px #ddd;
-    border-radius: 15px;
+    border-radius: 24px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
     overflow: hidden;
 }
 
-.registro-form {
-    flex: 1;
+.registro-form-section {
+    flex: 1.4;
+    padding: 40px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    align-items: center;
-    padding: 40px;
 }
 
-.registro-form h2 {
-    margin-bottom: 2rem;
+.reg-header h2 {
     font-size: 2rem;
-    color: #333;
-    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 5px;
+    font-weight: 800;
 }
 
-.registro-form p {
-    font-size: 13px;
-    text-align: justify;
-    margin-bottom: 2rem;
-    padding: 0 25px;
-    font-weight: 500;
-    color: var(--text);
+.reg-header p {
+    color: #64748b;
+    margin-bottom: 25px;
+    font-size: 0.9rem;
 }
 
-.registro-form form {
-    width: 100%;
+.grid-form {
     display: grid;
-    grid-template-columns: repeat(2,1fr);
-    align-items: center;
-    justify-content: center;
+    grid-template-columns: 1fr 1fr;
     gap: 15px;
+}
+
+.full-width {
+    grid-column: span 2;
 }
 
 .form-group-reg {
     display: flex;
     align-items: center;
-    width: 100%;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1); /* Línea base */
-    transition: all 0.4s ease;
+    background: #f1f5f9;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 0 12px;
+    transition: all 0.3s;
+}
+
+.form-group-reg:focus-within {
+    border-color: var(--accent);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
 }
 
 .form-group-reg svg {
-    flex: 0 0 10%;
-    color: var(--black);
-    height: 20px;
-    transition: all 0.4s ease;
+    color: #94a3b8;
+    margin-right: 10px;
 }
 
-.form-group-reg input {
-    flex: 0 0 90%;
-    background-color: transparent;
+.form-group-reg input,
+.form-group-reg select{
+    width: 100%;
+    padding: 12px 0;
     border: none;
-    padding: 15px 5px;
     outline: none;
-    letter-spacing: 1px ;
-    color: var(--black);
+    background: transparent;
+    font-size: 0.9rem;
+    color: var(--primary);
 }
 
-.form-group-reg input::placeholder{
-    color: var(--red);
+.btn-reg {
+    grid-column: span 2;
+    padding: 14px;
+    margin-top: 10px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    justify-content: center;
 }
 
-.form-group-reg:focus-within,
-.form-group-reg.active {
-    border-bottom: 1px solid var(--black);
+.btn-reg:hover {
+    background: #000;
+    transform: translateY(-2px);
 }
 
-.form-group-reg:focus-within svg,
-.form-group-reg.active svg {
-    color: var(--black);
-    height: 23px; /* El icono se queda grande si hay datos */
+.msg-alerta {
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.85rem;
 }
 
-.registro-image {
-    flex: .5;
-    height: 100%;
-    overflow: hidden;
+.msg-alerta.exito {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
 }
 
-.registro-image img {
+.msg-alerta.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.registro-visual {
+    flex: 1;
+    position: relative;
+    background: #000;
+}
+
+.registro-visual img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
+    opacity: 0.7;
 }
 
-form button {
-    padding: 12px;
-    border: none;
-    background-color: transparent;
-    transition: background-color .5s ease;
-    text-transform: uppercase;
-    font-weight: 900;
-    color: var(--black);
+.visual-text {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    color: white;
 }
 
-form button:hover{
-    background-color: var(--black);
-    text-transform: uppercase;
-    color: var(--white);
+.spin {
+    animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 850px) {
+    .registro-visual {
+        display: none;
+    }
+
+    .grid-form {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: span 1;
+    }
+
+    .btn-reg {
+        grid-column: span 1;
+    }
 }

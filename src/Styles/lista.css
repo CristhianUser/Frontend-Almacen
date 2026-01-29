@@ -92,9 +92,6 @@
     filter: brightness(0.95);
 }
 
-/* ==========================================================================
-   BARRA DE BÚSQUEDA
-   ========================================================================== */
 .search-bar-container {
     position: relative;
     margin-bottom: 2rem;
@@ -124,9 +121,6 @@
     border-color: var(--primary);
 }
 
-/* ==========================================================================
-   LAYOUT: SIDEBAR Y GRID
-   ========================================================================== */
 .main-inventory-grid {
     display: grid;
     grid-template-columns: 280px 1fr;
@@ -226,9 +220,6 @@
     transition: background 0.2s;
 }
 
-/* ==========================================================================
-   CARDS DE ACTIVOS (CON ALTURA FIJA)
-   ========================================================================== */
 .assets-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -243,8 +234,6 @@
     display: flex;
     flex-direction: column;
     transition: transform 0.2s;
-
-    /* ALTURA FIJA PARA TODAS LAS CARDS */
     height: 550px;
 }
 
@@ -263,8 +252,8 @@
 }
 
 .asset-img-container img {
-    max-width: 100%;
-    max-height: 100%;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
 }
 
@@ -311,7 +300,7 @@
 .asset-details {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 5px;
 }
 
 .asset-details p {
@@ -334,7 +323,6 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    margin-left: 10px;
 }
 
 .estado-activo {
@@ -345,12 +333,8 @@
     background-color: var(--danger);
 }
 
-/* ==========================================================================
-   BOTONES DE ACCIÓN (SIEMPRE AL FINAL)
-   ========================================================================== */
 .asset-actions {
     margin-top: auto;
-    /* IMPORTANTE: Pega los botones al borde inferior */
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     border-top: 1px solid var(--border-color);
@@ -387,4 +371,89 @@
 .act-history:hover {
     background: #eff6ff;
     color: var(--primary);
+}
+
+.custom-notification {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    padding-left: 5px;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.custom-notification h1 {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.title-incident {
+    color: #e11d48;
+}
+
+/* Rojo vibrante */
+.title-create {
+    color: #10b981;
+}
+
+/* Esmeralda */
+.title-status {
+    color: #2563eb;
+}
+
+/* Azul real */
+
+/* Subtítulos (Área o Usuario) */
+.custom-notification .subtitle {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: capitalize;
+}
+
+/* Descripción */
+.custom-notification .description {
+    font-size: 12px;
+    color: #334155;
+    margin: 4px 0 0 0;
+    line-height: 1.4;
+}
+
+.custom-notification strong {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+/* Badge pequeño para el estado */
+.badge-status {
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 10px;
+}
+
+/* Estilos para el Popup de SweetAlert (Toast) */
+.swal-toast-alert {
+    border-left: 6px solid #e11d48 !important;
+    border-radius: 12px !important;
+}
+
+.swal-toast-create {
+    border-left: 6px solid #10b981 !important;
+    border-radius: 12px !important;
+}
+
+.swal-toast-status {
+    border-left: 6px solid #2563eb !important;
+    border-radius: 12px !important;
+}
+
+.swal2-timer-progress-bar {
+    background: rgba(0, 0, 0, 0.1) !important;
+    height: 3px !important;
 }

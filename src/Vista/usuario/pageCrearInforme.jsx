@@ -7,26 +7,20 @@ import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { useNavigate } from "react-router-dom";
 
-const Myswal = new withReactContent(Swal);
+const Myswal = withReactContent(Swal);
 
 const CrearInforme = () => {
     const navigate = useNavigate();
-
     const [datos, setDatos] = useState({
-        idActivo: '',
-        motivo: '',
-        descripcion: '',
-        recomendaciones: ''
+        idActivo: '', motivo: '', descripcion: '', recomendaciones: ''
     });
-
     const [activos, setActivos] = useState([]);
-    const [mensaje, setMensaje] = useState('');
     const [cargando, setCargando] = useState(false); 
 
     useEffect(() => {
-        ProductoServicioUser.allProductosByUsuario().then(response => {
-            setActivos(response.data);
-        }).catch(err => console.error("Error al cargar los activos del usuarios", err))
+        ProductoServicioUser.allProductosByUsuario()
+            .then(response => setActivos(response.data))
+            .catch(err => console.error("Error al cargar activos", err));
     }, []);
 
     const handleChange = (e) => {
@@ -35,82 +29,86 @@ const CrearInforme = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         if (cargando) return;
 
         if (!datos.idActivo) {
             Myswal.fire({
                 icon: 'warning',
-                text: 'Seleccion algun activo para crear el informe',
-                confirmButtonText: 'Revisar',
-                confirmButtonColor: '#ff0000'
+                title: 'Selección Requerida',
+                text: 'Por favor, selecciona un activo.',
+                confirmButtonColor: '#3b82f6',
+                customClass: { popup: 'swal-custom-radius' }
             });
             return;
         }
 
         try {
-            setCargando(true); // 2. Bloqueamos el botón
-
+            setCargando(true);
             await InformeServicioUser.createInforme(datos);
-
-            // 3. Usamos 'await' en la alerta para que no navegue antes de que el usuario la vea
             await Myswal.fire({
                 icon: 'success',
-                text: 'Informe creado con éxito',
+                title: 'Enviado',
+                text: 'Informe registrado correctamente.',
+                showConfirmButton: false,
+                timer: 1500,
+                customClass: { popup: 'swal-custom-radius' }
             });
-
-            setDatos({ idActivo: '', motivo: '', descripcion: '', recomendaciones: '' });
             navigate('/user/mis-informes');
         } catch (error) {
-            setMensaje("Error al enviar el informe");
-            setCargando(false); // 4. Si falla, liberamos el botón para reintentar
+            Myswal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'No se pudo enviar el reporte.',
+                confirmButtonColor: '#ef4444',
+                customClass: { popup: 'swal-custom-radius' }
+            });
+            setCargando(false);
         }
     };
 
     return (
-        <div className="informe">
-            <div className="container-crear-informe">
-                <div className="content-informe">
-                    <h2>Reporta El Fallo de tu Activo</h2>
-                    {mensaje && <p className="error-mensaje">{mensaje}</p>}
-                    <form onSubmit={handleSubmit}>
-                        <div className="form-group">
-                            <label>Selecciona tu Activo:</label>
-                            <select name="idActivo" value={datos.idActivo} onChange={handleChange} disabled={cargando}>
-                                <option value="" disabled>-- SELECCION UN ACTIVO --</option>
+        <div className="informe-section-container">
+            <div className="container-compacto-informe">
+                <div className="content-informe-slim">
+                    <div className="header-slim">
+                        <h2>Reportar Fallo</h2>
+                        <p>Gestión de incidencias técnicas</p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="form-slim">
+                        <div className="group-slim">
+                            <label>Activo</label>
+                            <select name="idActivo" value={datos.idActivo} onChange={handleChange} disabled={cargando} required>
+                                <option value="" disabled>-- Seleccionar equipo --</option>
                                 {activos.map(a => (
                                     <option key={a.id} value={a.id}>{a.nombre} - {a.cpu}</option>
                                 ))}
                             </select>
                         </div>
 
-                        <div className="form-group">
-                            <label>Asunto:</label>
-                            <input type="text" name="motivo" value={datos.motivo} onChange={handleChange} required disabled={cargando} />
+                        <div className="group-slim">
+                            <label>Asunto</label>
+                            <input type="text" name="motivo" value={datos.motivo} onChange={handleChange} placeholder="Breve descripción del fallo" required disabled={cargando} />
                         </div>
 
-                        <div className="form-group">
-                            <label>Descripción del Problema:</label>
-                            <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} required disabled={cargando} />
+                        <div className="group-slim">
+                            <label>Detalle del Problema</label>
+                            <textarea name="descripcion" value={datos.descripcion} onChange={handleChange} placeholder="¿Qué ocurrió?" required disabled={cargando} />
                         </div>
 
-                        <div className="form-group">
-                            <label>Recomendaciones</label>
-                            <input type="text" name="recomendaciones" value={datos.recomendaciones} onChange={handleChange} required disabled={cargando} />
+                        <div className="group-slim">
+                            <label>Sugerencia</label>
+                            <input type="text" name="recomendaciones" value={datos.recomendaciones} onChange={handleChange} placeholder="Opcional: sugerencia de reparación" required disabled={cargando} />
                         </div>
 
-                        {/* 5. Deshabilitamos el botón según el estado 'cargando' */}
-                        <button 
-                            type="submit" 
-                            disabled={cargando}
-                            style={cargando ? { opacity: 0.6, cursor: 'not-allowed' } : {}}
-                        >
+                        <button type="submit" className="btn-compacto" disabled={cargando}>
                             {cargando ? "Enviando..." : "Enviar Reporte"}
                         </button>
                     </form>
                 </div>
-                <div className="content-img-informe">
-                    <img src={img} alt="" />
+                
+                <div className="image-slim-side">
+                    <img src={img} alt="Soporte" />
                 </div>
             </div>
         </div>

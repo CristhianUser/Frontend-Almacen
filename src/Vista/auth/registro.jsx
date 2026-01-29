@@ -1,62 +1,43 @@
 import { useState } from "react";
 import auth from "../../Servicios/auth/auth";
-import { User, LockKeyhole, IdCard, MapPinHouse, UserSearch} from 'lucide-react'
+import { User, LockKeyhole, CircleUserRound, MapPinHouse, UserSearch, Loader2, Building2 } from 'lucide-react'
 import { useNavigate } from "react-router-dom";
 import registroImage from './../../Imagen/login.jpg'
 import './../../Styles/registro.css'
 
 const AuthRegistro = () => {
-    const [datos, setDatos] = useState({ dni: '', nombres: '', apellidoPaterno: '', apellidoMaterno: '', sede:'', area:'',password: '' });
+    const [datos, setDatos] = useState({
+        dni: '', empresa: '', nombres: '', apellidoPaterno: '',
+        apellidoMaterno: '', sede: '', area: '', password: ''
+    });
     const [mensaje, setMensaje] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
-
     const navigate = useNavigate();
 
     const handleChange = (e) => {
-        setDatos({
-            ...datos,
-            [e.target.name]: e.target.value
-        });
+        setDatos({ ...datos, [e.target.name]: e.target.value });
     };
 
     const handleSignUp = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
-
         setMensaje(null);
         setIsLoading(true);
-        if (!datos.dni.trim() || !datos.nombres.trim() || !datos.apellidoPaterno.trim() || !datos.apellidoMaterno.trim() || !datos.password.trim()) {
-            setMensaje({ texto: "Por favor completa todos los campos.", tipo: "error" });
-            setIsLoading(false)
+
+        if (!datos.dni.trim() || !datos.nombres.trim() || !datos.apellidoPaterno.trim() ||
+            !datos.apellidoMaterno.trim() || !datos.password.trim()) {
+            setMensaje({ texto: "Por favor completa todos los campos requeridos.", tipo: "error" });
+            setIsLoading(false);
             return;
         }
 
         try {
-            const response = await auth.signUpUser(datos);
-            setDatos({ dni: '', nombres: '', apellidos: '', password: '' });
+            await auth.signUpUser(datos);
             setMensaje({ texto: "¡Usuario registrado con éxito!", tipo: "exito" });
             setTimeout(() => navigate("/login"), 1500);
         } catch (error) {
-            let textoAMostrar = "Ocurrió un error en el servidor";
-
-            if (error.response) {
-                console.log("Cuerpo del error:", error.response.data);
-
-                // 1. Si Spring envía el objeto estándar de error
-                if (error.response.data && error.response.data.message) {
-                    textoAMostrar = error.response.data.message;
-                }
-                // 2. Si Spring envía solo el string (debido al throw)
-                else if (typeof error.response.data === 'string' && error.response.data.length > 0) {
-                    textoAMostrar = error.response.data;
-                }
-                // 3. Si el status es 403 (Forbidden) y el cuerpo viene vacío
-                else if (error.response.status === 403) {
-                    textoAMostrar = "Error, ya existe un usuario con esas credenciales registrado";
-                }
-            } else if (error.request) {
-                textoAMostrar = "No se pudo conectar con el servidor.";
-            }
-
+            let textoAMostrar = "Error en el servidor";
+            if (error.response?.data?.message) textoAMostrar = error.response.data.message;
+            else if (error.response?.status === 403) textoAMostrar = "El usuario ya existe.";
             setMensaje({ texto: textoAMostrar, tipo: "error" });
         } finally {
             setIsLoading(false);
@@ -66,124 +47,81 @@ const AuthRegistro = () => {
     return (
         <div className="registro-container">
             <div className="registro-content">
-                <div className="registro-form">
-                    <h2>Regístrate</h2>
-                    <p>Ingresa tus datos para poder acceder al sistema</p>
-                    <form>
-                        <div className={`form-group-reg ${datos.dni ? 'active' : ''}`}>
-                            <IdCard size={20} />
-                            <input
-                                type="text"
-                                name="dni"
-                                value={datos.dni}
-                                placeholder="Ej. user123 o documento"
+                <div className="registro-form-section">
+                    <header className="reg-header">
+                        <h2>Crear Cuenta</h2>
+                        <p>Únete al sistema de gestión de activos</p>
+                    </header>
+
+                    <form className="grid-form" onSubmit={handleSignUp}>
+                        <div className={`form-group-reg full-width ${datos.dni ? 'active' : ''}`}>
+                            <CircleUserRound size={18} />
+                            <input type="text" name="dni" value={datos.dni} placeholder="DNI / Usuario" onChange={handleChange} required />
+                        </div>
+
+                        <div className={`form-group-reg full-width ${datos.empresa ? 'active' : ''}`}>
+                            <Building2 size={18} />
+                            <select
+                                name="empresa"
+                                value={datos.empresa}
                                 onChange={handleChange}
-                                autoComplete="off"
                                 required
-                            />
+                                className="select-custom"
+                            >
+                                <option value="" disabled>Seleccion tu empresa</option>
+                                <option value="ETUL4SA">ETUL4SA</option>
+                                <option value="CNA">CNA</option>
+                            </select>
                         </div>
 
                         <div className={`form-group-reg ${datos.nombres ? 'active' : ''}`}>
-                            <User size={20} />
-                            <input
-                                type="text"
-                                name="nombres"
-                                placeholder="Ej. Luis Angel."
-                                value={datos.nombres}
-                                onChange={handleChange}
-                                autoComplete="off"
-                                required
-                            />
+                            <User size={18} />
+                            <input type="text" name="nombres" value={datos.nombres} placeholder="Nombres" onChange={handleChange} required />
                         </div>
 
                         <div className={`form-group-reg ${datos.apellidoPaterno ? 'active' : ''}`}>
-                            <User size={20} />
-                            <input
-                                type="text"
-                                name="apellidoPaterno"
-                                value={datos.apellidoPaterno}
-                                onChange={handleChange}
-                                placeholder="Ej. Apellido Paterno."
-                                autoComplete="off"
-                                required
-                            />
+                            <User size={18} />
+                            <input type="text" name="apellidoPaterno" value={datos.apellidoPaterno} placeholder="A. Paterno" onChange={handleChange} required />
                         </div>
 
-
                         <div className={`form-group-reg ${datos.apellidoMaterno ? 'active' : ''}`}>
-                            <User size={20} />
-                            <input
-                                type="text"
-                                name="apellidoMaterno"
-                                value={datos.apellidoMaterno}
-                                onChange={handleChange}
-                                placeholder="Ej. Apellido Materno."
-                                autoComplete="off"
-                                required
-                            />
+                            <User size={18} />
+                            <input type="text" name="apellidoMaterno" value={datos.apellidoMaterno} placeholder="A. Materno" onChange={handleChange} required />
                         </div>
 
                         <div className={`form-group-reg ${datos.sede ? 'active' : ''}`}>
-                            <MapPinHouse size={20} />
-                            <input
-                                type="text"
-                                name="sede"
-                                value={datos.sede}
-                                onChange={handleChange}
-                                placeholder="Ej. Lurin, Galvez, Jicamarca."
-                                autoComplete="off"
-                                required
-                            />
+                            <MapPinHouse size={18} />
+                            <input type="text" name="sede" value={datos.sede} placeholder="Sede" onChange={handleChange} required />
                         </div>
 
                         <div className={`form-group-reg ${datos.area ? 'active' : ''}`}>
-                            <UserSearch size={20} />
-                            <input
-                                type="text"
-                                name="area"
-                                value={datos.area}
-                                onChange={handleChange}
-                                placeholder="Ej Contabilidad, Sistemas, etc."
-                                autoComplete="off"
-                                required
-                            />
+                            <UserSearch size={18} />
+                            <input type="text" name="area" value={datos.area} placeholder="Área" onChange={handleChange} required />
                         </div>
 
                         <div className={`form-group-reg ${datos.password ? 'active' : ''}`}>
-                            <LockKeyhole size={20} />
-                            <input
-                                type="password"
-                                name="password"
-                                value={datos.password}
-                                placeholder="Ingresa una contraseña"
-                                onChange={handleChange}
-                                required
-                            />
+                            <LockKeyhole size={18} />
+                            <input type="password" name="password" value={datos.password} placeholder="Contraseña" onChange={handleChange} required />
                         </div>
-                        <button
-                            type="button"
-                            onClick={handleSignUp}
-                            disabled={isLoading}
-                        >
-                            {isLoading ? 'Procesando...' : 'Registrar'}
+
+                        <button type="submit" className="btn-reg" disabled={isLoading}>
+                            {isLoading ? <Loader2 className="spin" size={20} /> : 'Finalizar Registro'}
                         </button>
                     </form>
+
                     {mensaje && (
-                        <p style={{
-                            color: mensaje.tipo === 'exito' ? '#2ecc71' : '#ff4d4d', // Colores según tipo
-                            fontWeight: 'bold',
-                            marginTop: '15px',
-                            padding: '10px',
-                            backgroundColor: mensaje.tipo === 'exito' ? 'rgba(46, 204, 113, 0.1)' : 'rgba(255, 77, 77, 0.1)',
-                            borderRadius: '5px',
-                            border: `1px solid ${mensaje.tipo === 'exito' ? '#2ecc71' : '#ff4d4d'}`
-                        }}>
-                            {mensaje.texto} {/* <--- IMPORTANTE: Usar .texto */}
-                        </p>
+                        <div className={`msg-alerta ${mensaje.tipo}`}>
+                            {mensaje.texto}
+                        </div>
                     )}
                 </div>
-                <div className="registro-image">
-                    <img src={registroImage} alt="" />
+
+                <div className="registro-visual">
+                    <img src={registroImage} alt="Registro" />
+                    <div className="visual-text">
+                        <h3>Gestión Centralizada</h3>
+                        <p>Control total de hardware y software.</p>
+                    </div>
                 </div>
             </div>
         </div>

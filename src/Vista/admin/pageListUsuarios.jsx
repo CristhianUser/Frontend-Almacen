@@ -1,23 +1,17 @@
 import React, { useEffect, useState } from "react";
 import './../../Styles/listUsuarios.css';
-import { Search } from 'lucide-react';
+import { Search, Plus, MapPin, Building, Briefcase, ShieldCheck, UserCircle } from 'lucide-react';
 import UsuarioServicio from "../../Servicios/admin/usuarios";
 
 const UsuarioList = () => {
-    // ESTADOS:
-    // 'usuarios' guarda lo que viene de la base de datos (la verdad del servidor)
     const [usuarios, setUsuarios] = useState([]);
-    // 'busqueda' controla el input de texto (filtro por servidor)
     const [busqueda, setBusqueda] = useState("");
-    // 'sedeSeleccionada' controla los radio buttons (filtro por cliente)
     const [sedeSeleccionada, setSedeSeleccionada] = useState("");
 
-    // FUNCIÓN DE CARGA: Trae los datos del servidor
     const cargarUsuario = (termino = "") => {
         UsuarioServicio.allUsuario(termino)
             .then(response => {
                 const data = response.data;
-                // Maneja si la respuesta es un array o un objeto de paginación
                 const lista = Array.isArray(data) ? data : (data?.content || []);
                 setUsuarios(lista);
             }).catch(error => {
@@ -26,8 +20,6 @@ const UsuarioList = () => {
             });
     };
 
-    // EFECTO 1: Búsqueda (Server-side)
-    // Se dispara cada vez que 'busqueda' cambia. Tiene un delay (debounce) para no saturar la API.
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
             cargarUsuario(busqueda);
@@ -35,8 +27,6 @@ const UsuarioList = () => {
         return () => clearTimeout(delayDebounceFn);
     }, [busqueda]);
 
-    // EFECTO 2: Auto-refresco
-    // Solo funciona si el usuario NO está buscando nada.
     useEffect(() => {
         if (busqueda !== "") return;
         const interval = setInterval(() => {
@@ -45,81 +35,99 @@ const UsuarioList = () => {
         return () => clearInterval(interval);
     }, [busqueda]);
 
-    // LÓGICA DE FILTRADO (Client-side):
-    // Creamos una nueva lista basada en 'usuarios' pero filtrada por la sede elegida.
     const usuariosAMostrar = usuarios.filter(usuario => {
-        // Si no hay ninguna sede seleccionada, dejamos pasar a todos (true)
         if (sedeSeleccionada === "") return true;
-        // Comparamos la sede del usuario con la seleccionada (limpiando espacios y mayúsculas)
         return (usuario.sede || "").trim().toUpperCase() === sedeSeleccionada.toUpperCase();
     });
 
     return (
         <div className="container-usuarios">
             <div className="usuarios-content">
-                <div className="titulo-content">
-                    <h1 className="titulo">Lista de Usuarios</h1>
-                    <button className="add-btn">Agregar</button>
-                </div>
+                <header className="header-seccion">
+                    <div className="titulo-wrapper">
+                        <h1 className="titulo">Gestión de Usuarios</h1>
+                        <span className="badge-count">{usuariosAMostrar.length} registros</span>
+                    </div>
+                    <button className="add-btn-primary">
+                        <Plus size={20} />
+                        <span>Nuevo Usuario</span>
+                    </button>
+                </header>
 
-                <div className="container-usuarios-lista">
-                    <div className="filtro-usuarios">
-                         <div className="search-input">
-                            <Search />
-                            <input 
-                                type="text" 
+                <div className="layout-gestion">
+                    <aside className="sidebar-filtros">
+                        <div className="search-container-modern">
+                            <Search size={20} className="search-icon-fixed" />
+                            <input
+                                type="text"
                                 value={busqueda}
-                                onChange={(e) => setBusqueda(e.target.value)} 
-                                placeholder="Busca al usuario..." 
+                                onChange={(e) => setBusqueda(e.target.value)}
+                                placeholder="Buscar por nombre o DNI..."
                             />
                         </div>
 
-                        {/* LISTA DE SEDES: Radio Buttons controlados */}
-                        <div className="filtro-sedes">
-                            <div>
-                                <span>Lista de Sedes</span>
-                                {/* Botón para resetear el filtro de sede */}
+                        <div className="filtro-sedes-container">
+                            <div className="filtro-header">
+                                <h3>Sedes</h3>
                                 {sedeSeleccionada && (
-                                    <button onClick={() => setSedeSeleccionada("")} className="btn-limpiar">Limpiar</button>
+                                    <button onClick={() => setSedeSeleccionada("")} className="btn-reset">Limpiar</button>
                                 )}
                             </div>
-                            {['CHORRILLOS', 'JICAMARCA', 'LURIN', 'HUAYCAN'].map(sede => (
-                                <div className="input-filtro-sede" key={sede}>
-                                    <input 
-                                        id={sede} 
-                                        type="radio" 
-                                        name="sede-grupo" 
-                                        value={sede}
-                                        // IMPORTANTE: checked debe comparar con el estado actual
-                                        checked={sedeSeleccionada === sede}
-                                        onChange={(e) => setSedeSeleccionada(e.target.value)}
-                                    />
-                                    <label htmlFor={sede}>{sede}</label>
-                                    <span>0</span>
-                                </div>
-                            ))}
+                            <div className="opciones-sedes">
+                                {['CHORRILLOS', 'JICAMARCA', 'LURIN', 'HUAYCAN'].map(sede => (
+                                    <label key={sede} className={`sede-item ${sedeSeleccionada === sede ? 'active' : ''}`}>
+                                        <input
+                                            type="radio"
+                                            name="sede-grupo"
+                                            value={sede}
+                                            checked={sedeSeleccionada === sede}
+                                            onChange={(e) => setSedeSeleccionada(e.target.value)}
+                                        />
+                                        <span className="sede-text">{sede}</span>
+                                    </label>
+                                ))}
+                            </div>
                         </div>
-                    </div>
+                    </aside>
 
-                    {/* RENDERIZADO DE RESULTADOS:
-                        Usamos 'usuariosAMostrar' (la lista filtrada) en lugar de 'usuarios' */}
-                    <div className="usuarios-registrados">
+                    <main className="usuarios-grid-area">
                         {usuariosAMostrar.length > 0 ? (
-                            usuariosAMostrar.map(usuario => (
-                                <div className="usuario-content" key={usuario.id}>
-                                    <span><strong>{usuario.nombres} {usuario.apellidoPaterno} {usuario.apellidoMaterno}</strong></span>
-                                    <span>Sede: <strong>{usuario.sede}</strong></span>
-                                    <span>Area: <strong>{usuario.area}</strong></span>
-                                    <span>Doc/Usuario: <strong>{usuario.numeroDoc}</strong></span>
-                                    <span>Roles: <strong>{usuario.roles[0]} {usuario.roles[1]}</strong></span>
-                                </div>
-                            ))
+                            <div className="grid-cards">
+                                {usuariosAMostrar.map(usuario => (
+                                    <div className="card-usuario-modern" key={usuario.id}>
+                                        <div className="card-header-user">
+                                            <div className="avatar-circle">
+                                                {usuario.nombres.charAt(0)}
+                                            </div>
+                                            <div className="user-info-base">
+                                                <h4>{usuario.nombres} {usuario.apellidoPaterno} {usuario.apellidoMaterno}</h4>
+                                                <span className="user-id">DNI: {usuario.numeroDoc}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="card-body-details">
+                                            <div className="detail-row"><MapPin size={14} /> <span>{usuario.sede}</span></div>
+                                            <div className="detail-row"><Briefcase size={14} /> <span>{usuario.area}</span></div>
+                                            <div className="detail-row"><Building size={14} /> <span>{usuario.empresa}</span></div>
+                                            <div className="detail-row full-width">
+                                                <ShieldCheck size={14} />
+                                                <div className="role-tags-container">
+                                                    {usuario.roles?.map((rol, i) => (
+                                                        <span key={i} className="tag-blue">{rol}</span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         ) : (
-                            <div className="no-data">
-                                <p>No se encontraron resultados para esta búsqueda o sede.</p>
+                            <div className="empty-state">
+                                <UserCircle size={60} strokeWidth={1} />
+                                <p>No se encontraron colaboradores</p>
                             </div>
                         )}
-                    </div>
+                    </main>
                 </div>
             </div>
         </div>

@@ -1,25 +1,21 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import auth from "../../Servicios/auth/auth";
-import { IdCard, LockKeyhole } from 'lucide-react'
+import { IdCard, LockKeyhole, Loader2 } from 'lucide-react'; // Añadí Loader2 para el feedback
 import { decodeToken } from "../../JwtUtils/jwt";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/authcontext";
 import './../../Styles/login.css';
 import loginImage from './../../Imagen/login.jpg';
 
-
 const AuthLogin = () => {
     const navigate = useNavigate();
     const [datos, setDatos] = useState({ documento: '', contraseña: '' });
-    const [alerta, setAlerta] = useState(null); // Unificamos el nombre a 'alerta'
+    const [alerta, setAlerta] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const { login } = useAuth();
 
     const handleChange = (e) => {
-        setDatos({
-            ...datos,
-            [e.target.name]: e.target.value
-        });
+        setDatos({ ...datos, [e.target.name]: e.target.value });
     };
 
     const handleSignIn = async (e) => {
@@ -35,7 +31,6 @@ const AuthLogin = () => {
             if (tokenPayload && tokenPayload.TypeUser) {
                 const roles = tokenPayload.TypeUser;
                 login(accessToken, refreshToken);
-
                 setAlerta({ texto: "Acceso concedido. Redirigiendo...", tipo: "exito" });
 
                 setTimeout(() => {
@@ -49,27 +44,14 @@ const AuthLogin = () => {
                 setAlerta({ texto: "Error: El token no contiene roles válidos.", tipo: "error" });
             }
         } catch (err) {
-            let textoError = "Ocurrió un error inesperado en el servidor";
-
-            if (err.response) {
-                console.log("Status del error:", err.response.status);
-                console.log("Cuerpo del error:", err.response.data);
-
-                if (err.response.data && err.response.data.message) {
-                    textoError = err.response.data.message;
-                }
-                else if (typeof err.response.data === "string" && err.response.data.length > 0) {
-                    textoError = err.response.data;
-                }
-                else if (err.response.status === 403) {
-                    textoError = "Credenciales incorrectas o cuenta bloqueada.";
-                } else if (err.response.status === 401) {
-                    textoError = "No autorizado. Revisa tu documento y contraseña.";
-                }
+            let textoError = "Error inesperado en el servidor";
+            if (err.response?.data?.message) {
+                textoError = err.response.data.message;
+            } else if (err.response?.status === 403) {
+                textoError = "Credenciales incorrectas o cuenta bloqueada.";
             } else if (err.request) {
-                textoError = "No se pudo conectar con el servidor. Verifica tu conexión.";
+                textoError = "Error de conexión con el servidor.";
             }
-
             setAlerta({ texto: textoError, tipo: "error" });
         } finally {
             setIsLoading(false);
@@ -79,24 +61,27 @@ const AuthLogin = () => {
     return (
         <div className="login-container">
             <div className="login-content">
-                <div className="login-form">
-                    <h2>Inicio de Sesión</h2>
-                    <p>Ingresa tus credenciales para acceder al sistema</p>
+                <div className="login-form-section">
+                    <div className="login-header">
+                        <h2>Bienvenido</h2>
+                        <p>Ingresa tus credenciales para acceder al sistema</p>
+                    </div>
 
-                    <form onSubmit={handleSignIn}>
+                    <form onSubmit={handleSignIn} className="form-wrapper">
                         <div className={`form-group-log ${datos.documento ? 'active' : ''}`}>
-                            <IdCard size={20} />
+                            <IdCard size={20} className="icon-login" />
                             <input
                                 type="text"
                                 name="documento"
-                                placeholder="Documento || Usuario"
+                                placeholder="Documento o Usuario"
                                 value={datos.documento}
                                 onChange={handleChange}
                                 required
                             />
                         </div>
+
                         <div className={`form-group-log ${datos.contraseña ? 'active' : ''}`}>
-                            <LockKeyhole size={20} />
+                            <LockKeyhole size={20} className="icon-login" />
                             <input
                                 type="password"
                                 name="contraseña"
@@ -106,30 +91,25 @@ const AuthLogin = () => {
                                 required
                             />
                         </div>
-                        <button type="submit" disabled={isLoading}>
-                            {isLoading ? 'Verificando...' : 'Iniciar Sesión'}
+
+                        <button type="submit" className="btn-submit" disabled={isLoading}>
+                            {isLoading ? <Loader2 className="spinner" size={18} /> : 'Iniciar Sesión'}
                         </button>
                     </form>
 
-                    {/* RENDERIZADO DE LA ALERTA */}
                     {alerta && (
-                        <div style={{
-                            color: alerta.tipo === 'exito' ? '#2ecc71' : '#ff4d4d',
-                            fontWeight: 'bold',
-                            marginTop: '15px',
-                            padding: '12px',
-                            backgroundColor: alerta.tipo === 'exito' ? 'rgba(46, 204, 113, 0.1)' : 'rgba(255, 77, 77, 0.1)',
-                            borderRadius: '8px',
-                            border: `1px solid ${alerta.tipo === 'exito' ? '#2ecc71' : '#ff4d4d'}`,
-                            fontSize: '14px',
-                            textAlign: 'center'
-                        }}>
+                        <div className={`alerta-msg ${alerta.tipo}`}>
                             {alerta.texto}
                         </div>
                     )}
                 </div>
-                <div className="login-image">
-                    <img src={loginImage} alt="Login" />
+
+                <div className="login-image-section">
+                    <img src={loginImage} alt="Login Visual" />
+                    <div className="image-overlay">
+                        <h3>Gestión de Activos</h3>
+                        <span>v2.0.26</span>
+                    </div>
                 </div>
             </div>
         </div>

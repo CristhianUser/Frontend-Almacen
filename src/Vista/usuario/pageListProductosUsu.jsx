@@ -154,12 +154,11 @@ const ListaActivoByUsuario = () => {
 
                             <button className="nav-arrow right" onClick={nextSlide}><ChevronRight size={30} /></button>
                             
-                            {/* Indicadores de puntos (Dots) */}
                             <div className="dots-navigation">
                                 {activosOperativos.map((_, i) => (
                                     <span 
                                         key={i} 
-                                        className={`dot ${i === currentIndex ? 'active' : ''}`}
+                                        className={`dot-click ${i === currentIndex ? 'active' : ''}`}
                                         onClick={() => setCurrentIndex(i)}
                                     />
                                 ))}
