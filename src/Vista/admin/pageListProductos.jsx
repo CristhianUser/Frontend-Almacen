@@ -287,7 +287,7 @@ const ProductoList = () => {
                                         <p><span>Modelo:</span> {p.cpu}</p>
                                         <p><span>Usuario:</span> {p.usuario}</p>
                                         <p><span>Sede/Área:</span> {p.sede} / {p.area}</p>
-                                        <p><span>Edad:</span> {p.edad} años</p>
+                                        <p><span>Edad:</span> {p.edad} {p.edad > 1 ? 'años' : 'año'} </p>
                                         <p><span>Descripción:</span> {p.descripcion}</p>
                                         <p><span>Registro:</span> {new Date(p.fechaRegistro).toLocaleString()}</p>
                                         <p><span>Estado:</span></p>
